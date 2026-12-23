@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8dcc0">
+<title>游戏大门 · huiyu-l/game</title>
+<style>
+:root{
+  --bg:#e8dcc0; --paper:#f7efd9; --paper2:#fdf8ea; --edge:#d5c29b;
+  --ink:#2f281e; --ink2:#776851; --red:#a8322d; --gold:#b8912f; --bamboo:#5c7a63;
+  --line:#c9b58c; --shadow:rgba(60,45,20,.20);
+  --serif:"STXingkai","华文行楷","Kaiti SC","STKaiti","KaiTi","楷体","Songti SC","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:
+    repeating-linear-gradient(0deg,rgba(47,40,30,.025) 0 1px,transparent 1px 4px),
+    radial-gradient(120% 90% at 50% 0%,var(--paper2),var(--paper) 60%,var(--bg) 100%);
+  color:var(--ink);font-family:var(--serif);letter-spacing:.5px;
+  min-height:100dvh;overflow-x:hidden;
+}
+.wrap{width:min(100%,960px);margin:0 auto;padding:36px 20px 56px;position:relative}
+header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:26px;position:relative;
+}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:var(--line);opacity:.5}
+.brand{display:flex;align-items:center;gap:16px}
+.seal{
+  width:56px;height:56px;flex:none;border-radius:8px;
+  background:var(--red);color:#fdf6e6;font-size:30px;line-height:56px;text-align:center;
+  box-shadow:0 3px 10px rgba(168,50,45,.28),inset 0 0 0 2px rgba(255,246,230,.35);
+  transform:rotate(-4deg);user-select:none;
+}
+h1{margin:0;font-size:clamp(26px,5vw,38px);font-weight:600;letter-spacing:3px}
+.sub{margin:7px 0 0;color:var(--ink2);font-size:14px;letter-spacing:1px}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.count{
+  font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;
+  padding:6px 13px;background:rgba(255,255,255,.45);
+}
+.btn{
+  font-family:var(--serif);font-size:14px;letter-spacing:1px;cursor:pointer;
+  color:var(--ink);background:var(--paper2);border:1px solid var(--line);
+  border-radius:999px;padding:7px 16px;transition:all .2s ease;
+}
+.btn:hover{border-color:var(--red);color:var(--red);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{
+  display:flex;flex-direction:column;justify-content:space-between;min-height:196px;
+  padding:20px 22px;text-decoration:none;color:inherit;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,var(--paper2),var(--paper) 75%,#efe2c3);
+  border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 4px 16px var(--shadow),inset 0 1px 0 rgba(255,255,255,.75);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.card:hover{
+  transform:translateY(-4px);border-color:var(--gold);
+  box-shadow:0 12px 26px rgba(60,45,20,.24),inset 0 1px 0 rgba(255,255,255,.85);
+}
+.card::before{
+  content:"";position:absolute;top:-30px;right:-30px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,145,47,.10),transparent 70%);pointer-events:none;
+}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.badge{
+  width:34px;height:34px;border-radius:6px;display:grid;place-items:center;
+  border:1px solid rgba(168,50,45,.45);color:var(--red);font-size:16px;
+  background:rgba(168,50,45,.06);flex:none;
+}
+.dir{
+  font-size:12px;color:var(--ink2);letter-spacing:.5px;
+  border:1px dashed var(--line);border-radius:6px;padding:3px 8px;max-width:70%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.title{margin:20px 0 4px;font-size:21px;font-weight:600;letter-spacing:1px;line-height:1.4}
+.go{margin-top:14px;font-size:13px;color:var(--red);display:flex;align-items:center;gap:6px}
+.go span{transition:transform .2s ease}
+.card:hover .go span{transform:translateX(4px)}
+.empty{
+  grid-column:1/-1;padding:48px 20px;text-align:center;color:var(--ink2);
+  border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.35);
+}
+footer{
+  margin-top:30px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink2);font-size:13px;line-height:1.9;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+footer a{color:var(--red);text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media(max-width:520px){
+  .wrap{padding:24px 14px 40px}
+  .seal{width:46px;height:46px;font-size:25px;line-height:46px}
+  .grid{grid-template-columns:1fr;gap:14px}
+  .card{min-height:168px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="seal" aria-hidden="true">游</div>
+      <div>
+        <h1>游戏大门</h1>
+        <p class="sub">仓库游戏总入口 · 新增游戏文件夹后自动出现</p>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="count" id="count">加载中…</div>
+      <button class="btn" id="refresh" type="button">刷新列表</button>
+    </div>
+  </header>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <footer>
+    <div id="status">正在同步仓库目录…</div>
+    <div>仓库：<a href="https://github.com/huiyu-l/game" target="_blank" rel="noopener">huiyu-l/game</a></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var REPO = "huiyu-l/game";
+  var BRANCH = "main";
+  var TREE_API = "https://api.github.com/repos/" + REPO + "/git/trees/" + BRANCH + "?recursive=1";
+  var RAW_BASE = "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/";
+  var CACHE_KEY = "game-hub-dirs-v1";
+  var CACHE_TTL = 30 * 60 * 1000;
+  var FALLBACK = ["card", "sword"];
+  var KNOWN_TITLES = {
+    card: "拾字成诗 · 诗牌消消",
+    sword: "墨剑诗仙 · 打字降妖"
+  };
+  var grid = document.getElementById("grid");
+  var count = document.getElementById("count");
+  var status = document.getElementById("status");
+  var refreshBtn = document.getElementById("refresh");
+
+  function readCache(){
+    try{
+      var obj = JSON.parse(localStorage.getItem(CACHE_KEY));
+      if(obj && Array.isArray(obj.dirs) && Date.now() - obj.t < CACHE_TTL) return obj.dirs;
+    }catch(e){}
+    return null;
+  }
+  function writeCache(dirs){
+    try{ localStorage.setItem(CACHE_KEY, JSON.stringify({t:Date.now(), dirs:dirs})); }catch(e){}
+  }
+  function clearCache(){
+    try{ localStorage.removeItem(CACHE_KEY); }catch(e){}
+  }
+
+  function fetchDirs(){
+    return fetch(TREE_API, {
+      headers: { "Accept": "application/vnd.github+json" },
+      cache: "no-store"
+    }).then(function(res){
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function(data){
+      var set = {};
+      var tree = data && data.tree ? data.tree : [];
+      for(var i=0;i<tree.length;i++){
+        var item = tree[i];
+        if(item.type !== "blob" || typeof item.path !== "string") continue;
+        var m = /^([^/]+)\/index\.html$/i.exec(item.path);
+        if(m) set[m[1]] = true;
+      }
+      var dirs = Object.keys(set);
+      if(!dirs.length) throw new Error("未找到游戏入口");
+      dirs.sort(function(a,b){ return a.localeCompare(b, "zh-CN"); });
+      return dirs;
+    });
+  }
+
+  function enhanceTitle(dir, el){
+    if(KNOWN_TITLES[dir]) return;
+    fetch(RAW_BASE + encodeURIComponent(dir) + "/index.html")
+      .then(function(res){ return res.ok ? res.text() : ""; })
+      .then(function(html){
+        var m = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+        if(m){
+          var text = m[1].replace(/<[^>]*>/g, "").trim();
+          if(text) el.textContent = text;
+        }
+      })
+      .catch(function(){});
+  }
+
+  function render(dirs, fromCache, failed){
+    grid.innerHTML = "";
+    count.textContent = "共 " + dirs.length + " 款游戏";
+    dirs.forEach(function(dir, idx){
+      var a = document.createElement("a");
+      a.className = "card";
+      a.href = "./" + encodeURIComponent(dir) + "/";
+      a.setAttribute("aria-label", "进入游戏 " + dir);
+
+      var top = document.createElement("div");
+      top.className = "card-top";
+      var badge = document.createElement("div");
+      badge.className = "badge";
+      badge.textContent = String(idx + 1).padStart(2, "0");
+      var path = document.createElement("div");
+      path.className = "dir";
+      path.textContent = "/" + dir + "/";
+      top.appendChild(badge);
+      top.appendChild(path);
+
+      var title = document.createElement("div");
+      title.className = "title";
+      title.textContent = KNOWN_TITLES[dir] || dir;
+
+      var go = document.createElement("div");
+      go.className = "go";
+      go.innerHTML = '进入游戏 <span>&rarr;</span>';
+
+      a.appendChild(top);
+      a.appendChild(title);
+      a.appendChild(go);
+      grid.appendChild(a);
+      enhanceTitle(dir, title);
+    });
+
+    var now = new Date();
+    var time = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    if(failed){
+      status.textContent = "自动同步暂不可用（可能是网络或接口限流），当前显示本地收录的游戏；可稍后点「刷新列表」重试。";
+    }else if(fromCache){
+      status.textContent = "已显示缓存的游戏列表 · 共 " + dirs.length + " 款 · 点「刷新列表」可立即同步仓库最新内容";
+    }else{
+      status.textContent = "已从仓库自动同步 · 共 " + dirs.length + " 款游戏 · " + time + " 更新（新增含 index.html 的文件夹后会自动出现）";
+    }
+  }
+
+  function load(force){
+    if(force) clearCache();
+    if(!force){
+      var cached = readCache();
+      if(cached){ render(cached, true, false); return; }
+    }
+    fetchDirs().then(function(dirs){
+      writeCache(dirs);
+      render(dirs, false, false);
+    }).catch(function(){
+      render(FALLBACK.slice(), false, true);
+    });
+  }
+
+  refreshBtn.addEventListener("click", function(){
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "同步中…";
+    load(true);
+    setTimeout(function(){
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "刷新列表";
+    }, 600);
+  });
+
+  load(false);
+})();
+</script>
+</body>
+</html>
