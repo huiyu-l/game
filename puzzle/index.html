@@ -1,1 +1,1678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>诗词华容道 · 移字成篇</title>
+<style>
+  :root {
+    --paper: #f3e9d2;
+    --paper-deep: #e8d9b7;
+    --paper-light: #faf4e6;
+    --ink: #2b251e;
+    --ink-soft: #5c5346;
+    --ink-faint: #948875;
+    --cinnabar: #a6362b;
+    --cinnabar-dark: #7e251d;
+    --gold: #b0873f;
+    --line: #c9b794;
+    --shadow: rgba(62, 46, 28, .18);
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+    --slide-dur: 190ms;
+    --slide-ease: cubic-bezier(.22, .8, .3, 1);
+  }
 
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse at 18% 12%, rgba(255,255,255,.55), transparent 55%),
+      radial-gradient(ellipse at 82% 88%, rgba(176,135,63,.12), transparent 55%),
+      repeating-linear-gradient(0deg, rgba(120, 96, 62, .05) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(120, 96, 62, .04) 0 1px, transparent 1px 5px);
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .view { display: none; flex: 1; flex-direction: column; }
+  .view.active { display: flex; animation: fadeIn .28s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* 通用装饰 */
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 34px;
+    border: 2px solid var(--cinnabar);
+    color: var(--cinnabar);
+    font-size: 15px;
+    line-height: 1;
+    letter-spacing: 0;
+    border-radius: 3px;
+    transform: rotate(-4deg);
+    box-shadow: inset 0 0 0 1px rgba(166,54,43,.28);
+    flex: none;
+  }
+  .seal.small { width: 26px; height: 26px; font-size: 11px; border-width: 1.5px; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--paper-light);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 15px;
+    padding: 10px 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background .16s, border-color .16s, transform .12s, color .16s;
+    letter-spacing: .08em;
+  }
+  .btn:hover { background: #fffaf0; border-color: var(--gold); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+  .btn.primary {
+    background: var(--cinnabar);
+    border-color: var(--cinnabar-dark);
+    color: #fff8ec;
+    font-size: 18px;
+    padding: 13px 28px;
+    letter-spacing: .3em;
+    box-shadow: 0 3px 10px rgba(126,37,29,.22);
+  }
+  .btn.primary:hover { background: var(--cinnabar-dark); border-color: var(--cinnabar-dark); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--ink-soft); padding: 8px 10px; }
+  .btn.ghost:hover { background: rgba(176,135,63,.12); border-color: transparent; }
+  .btn.sm { font-size: 13px; padding: 7px 11px; letter-spacing: .04em; }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent);
+    margin: 18px 0;
+  }
+
+  /* ============ 开始页 ============ */
+  #view-start { padding: 26px 20px 34px; }
+
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 4px 4px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: clamp(34px, 9vw, 46px);
+    font-weight: 600;
+    letter-spacing: .16em;
+    line-height: 1.2;
+  }
+  .hero-sub {
+    margin: 10px 0 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+    letter-spacing: .18em;
+  }
+  .hero-verse {
+    writing-mode: vertical-rl;
+    font-size: 13px;
+    color: var(--ink-faint);
+    letter-spacing: .28em;
+    line-height: 1.6;
+    border-left: 1px solid var(--line);
+    padding-left: 12px;
+    max-height: 150px;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: .18em;
+    margin: 22px 0 10px;
+  }
+  .section-label::before {
+    content: "";
+    width: 4px; height: 14px;
+    background: var(--cinnabar);
+    border-radius: 1px;
+  }
+
+  .size-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .size-card {
+    text-align: left;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: var(--paper-light);
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: var(--serif);
+    color: var(--ink);
+    transition: border-color .16s, background .16s, box-shadow .16s;
+  }
+  .size-card:hover { border-color: var(--gold); }
+  .size-card.selected {
+    border-color: var(--cinnabar);
+    background: #fff9ee;
+    box-shadow: inset 0 0 0 1px var(--cinnabar);
+  }
+  .size-card .name { font-size: 17px; font-weight: 600; letter-spacing: .1em; }
+  .size-card .desc { font-size: 12px; color: var(--ink-soft); margin-top: 5px; letter-spacing: .05em; }
+
+  .poem-list { display: grid; gap: 8px; }
+  .poem-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    background: var(--paper-light);
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: var(--serif);
+    color: var(--ink);
+    transition: border-color .16s, background .16s, box-shadow .16s;
+  }
+  .poem-card:hover { border-color: var(--gold); }
+  .poem-card.selected {
+    border-color: var(--cinnabar);
+    background: #fff9ee;
+    box-shadow: inset 0 0 0 1px var(--cinnabar);
+  }
+  .poem-card .p-title { font-size: 16px; letter-spacing: .06em; }
+  .poem-card .p-meta { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .poem-card .p-right { text-align: right; flex: none; }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--cinnabar);
+    border: 1px solid rgba(166,54,43,.45);
+    padding: 1px 6px;
+    border-radius: 2px;
+    letter-spacing: .06em;
+  }
+  .best-mini { font-size: 11px; color: var(--ink-faint); margin-top: 4px; }
+
+  .start-actions { margin-top: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .start-actions .btn.primary { width: 100%; max-width: 320px; }
+
+  details.rules {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  details.rules summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: .14em;
+    list-style: none;
+    text-align: center;
+  }
+  details.rules summary::-webkit-details-marker { display: none; }
+  details.rules summary::before { content: "〔"; color: var(--gold); }
+  details.rules summary::after { content: "〕"; color: var(--gold); }
+  .rules-body {
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+    padding: 10px 6px 0;
+  }
+  .rules-body p { margin: 0 0 6px; }
+  .rules-body b { color: var(--ink); font-weight: 600; }
+
+  /* ============ 游戏页 ============ */
+  #view-game { padding: 14px 16px 24px; }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+  }
+  .topbar .title-wrap { flex: 1; min-width: 0; text-align: center; }
+  .topbar .t-title {
+    font-size: 16px;
+    letter-spacing: .1em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar .t-sub { font-size: 11px; color: var(--ink-faint); margin-top: 2px; letter-spacing: .08em; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 14px 0;
+    border: 1px solid var(--line);
+    background: var(--paper-light);
+    border-radius: 3px;
+  }
+  .stat {
+    text-align: center;
+    padding: 9px 4px;
+    border-right: 1px solid var(--line);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .label { font-size: 11px; color: var(--ink-faint); letter-spacing: .16em; }
+  .stat .value { font-size: 20px; margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+  .board-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .board {
+    position: relative;
+    width: min(92vw, 440px);
+    aspect-ratio: 1;
+    background: #e2d2b0;
+    border: 8px solid #6d5439;
+    border-radius: 5px;
+    box-shadow: 0 8px 24px var(--shadow), inset 0 0 0 1px rgba(255,255,255,.25), inset 0 2px 8px rgba(70,50,25,.25);
+    touch-action: none;
+    user-select: none;
+    overflow: hidden;
+  }
+  .board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(45deg, rgba(90,70,40,.02) 0 2px, transparent 2px 6px);
+  }
+
+  .tile, .blank-slot {
+    --x: 0;
+    --y: 0;
+    position: absolute;
+    top: 0; left: 0;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 3px;
+  }
+
+  /* 空格只是棋盘底色露出的一块留白：四角极淡墨晕与轻微凹陷，无边框、无文字、无位移动画 */
+  .blank-slot {
+    transform: translate(calc(var(--gap) + var(--x) * (var(--cell) + var(--gap))),
+                         calc(var(--gap) + var(--y) * (var(--cell) + var(--gap))));
+    background:
+      radial-gradient(circle at 12% 12%, rgba(90, 70, 42, .13), transparent 26%),
+      radial-gradient(circle at 88% 12%, rgba(90, 70, 42, .13), transparent 26%),
+      radial-gradient(circle at 12% 88%, rgba(90, 70, 42, .13), transparent 26%),
+      radial-gradient(circle at 88% 88%, rgba(90, 70, 42, .13), transparent 26%),
+      radial-gradient(ellipse at 50% 50%, rgba(90, 70, 42, .02), transparent 72%);
+    box-shadow: inset 0 0 12px rgba(90, 70, 42, .06);
+    border: none;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .tile {
+    transform: translate(calc(var(--gap) + var(--x) * (var(--cell) + var(--gap)) + var(--dx, 0px)),
+                         calc(var(--gap) + var(--y) * (var(--cell) + var(--gap)) + var(--dy, 0px)));
+    transition: transform var(--slide-dur) var(--slide-ease),
+                border-color 160ms ease, box-shadow 160ms ease;
+    appearance: none;
+    border: 1px solid #d7c39d;
+    background: linear-gradient(160deg, #fdf8ec, #f1e4c8);
+    box-shadow: 0 2px 4px rgba(70,50,25,.16), inset 0 1px 0 rgba(255,255,255,.7);
+    font-family: var(--serif);
+    color: var(--ink);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 2;
+    touch-action: none;
+  }
+  .board.no-anim .tile { transition: none; }
+  /* 归位底色覆盖层：用 opacity 160ms 平滑过渡，保留宣纸渐变质感 */
+  .tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(160deg, #fdf7e8, #efe0bd);
+    opacity: 0;
+    transition: opacity 160ms ease;
+    pointer-events: none;
+  }
+  .tile.dragging {
+    transition: none;
+    cursor: grabbing;
+    z-index: 4;
+    will-change: transform;
+    border-color: var(--gold);
+    box-shadow: 0 10px 20px rgba(70, 50, 25, .32), 0 3px 8px rgba(70, 50, 25, .22), inset 0 1px 0 rgba(255, 255, 255, .85);
+  }
+  .tile.shake { border-color: rgba(166,54,43,.55); }
+  .tile.shake .verse,
+  .tile.hint.shake .verse { animation: tileShake .28s ease; }
+  @keyframes tileShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-3px); }
+    45% { transform: translateX(3px); }
+    70% { transform: translateX(-1.5px); }
+  }
+  .tile:hover { background: linear-gradient(160deg, #fffcf4, #f6ead0); }
+  .tile:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: -2px; }
+  .tile .ord {
+    position: absolute;
+    top: 3px; left: 4px;
+    z-index: 1;
+    font-size: clamp(9px, 2.6vw, 12px);
+    color: var(--cinnabar);
+    line-height: 1;
+    opacity: .85;
+  }
+  .tile .verse {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--tile-font);
+    line-height: 1.28;
+    letter-spacing: .06em;
+    padding-top: 8px;
+    font-weight: 500;
+  }
+  .tile.correct {
+    border-color: rgba(176,135,63,.65);
+  }
+  .tile.correct::before { opacity: 1; }
+  .tile.correct .ord { color: var(--cinnabar-dark); opacity: 1; }
+  .tile.just-placed { animation: correctFlash 280ms ease-out 1; }
+  @keyframes correctFlash {
+    0% { filter: brightness(1); }
+    35% { filter: brightness(1.06); }
+    100% { filter: brightness(1); }
+  }
+  .tile.hint {
+    border: 2px solid var(--cinnabar);
+    box-shadow: 0 0 0 3px rgba(166,54,43,.18), 0 2px 6px rgba(70,50,25,.2);
+    animation: hintPulse 1.1s ease-in-out infinite;
+    z-index: 3;
+  }
+  .tile.hint .verse { animation: hintPop 260ms var(--slide-ease) 1; }
+  @keyframes hintPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(166,54,43,.14), 0 2px 6px rgba(70,50,25,.2); }
+    50% { box-shadow: 0 0 0 6px rgba(166,54,43,.24), 0 2px 6px rgba(70,50,25,.2); }
+  }
+  @keyframes hintPop {
+    0% { transform: scale(.94); }
+    60% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+
+  .board-overlay {
+    position: absolute;
+    inset: 8px;
+    background: rgba(243,233,210,.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 10;
+    border-radius: 3px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 160ms ease, visibility 160ms ease;
+  }
+  .board-overlay.show { opacity: 1; visibility: visible; pointer-events: auto; }
+  .board-overlay .big { font-size: 28px; letter-spacing: .3em; color: var(--ink); }
+
+  .hint-note {
+    text-align: center;
+    min-height: 26px;
+    margin: 10px 0 2px;
+    font-size: 13px;
+    color: var(--cinnabar);
+    letter-spacing: .08em;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .toolbar .btn { padding: 10px 4px; font-size: 14px; letter-spacing: .1em; }
+
+  .foot-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 14px;
+    letter-spacing: .08em;
+    line-height: 1.8;
+  }
+
+  /* ============ 胜利页 ============ */
+  #view-win { padding: 26px 20px 36px; }
+  .win-head { text-align: center; }
+  .win-head .seal { width: 48px; height: 48px; font-size: 22px; margin-bottom: 12px; }
+  .win-head h2 {
+    margin: 0;
+    font-size: 30px;
+    letter-spacing: .28em;
+    font-weight: 600;
+  }
+  .win-head p { margin: 8px 0 0; color: var(--ink-soft); font-size: 13px; letter-spacing: .12em; }
+
+  .result-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--line);
+    background: var(--paper-light);
+    margin: 20px 0 8px;
+    border-radius: 3px;
+  }
+  .result-strip .stat { border-right: 1px solid var(--line); }
+  .result-strip .stat:last-child { border-right: none; }
+  .result-strip #win-hints { font-size: 16px; letter-spacing: .04em; white-space: nowrap; }
+  .record-flag {
+    text-align: center;
+    font-size: 12px;
+    color: var(--cinnabar);
+    letter-spacing: .14em;
+    min-height: 20px;
+  }
+
+  .poem-scroll {
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    background: var(--paper-light);
+    border-radius: 3px;
+    padding: 18px 18px 16px;
+    position: relative;
+  }
+  .poem-scroll::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(201,183,148,.5);
+    pointer-events: none;
+  }
+  .poem-scroll .ps-title { font-size: 19px; letter-spacing: .14em; text-align: center; }
+  .poem-scroll .ps-author { font-size: 12px; color: var(--ink-soft); text-align: center; margin-top: 4px; letter-spacing: .1em; }
+  .poem-lines { margin: 16px 0 0; padding: 0; list-style: none; }
+  .poem-lines li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 2px;
+    border-bottom: 1px dashed rgba(201,183,148,.45);
+    font-size: 16px;
+    letter-spacing: .1em;
+  }
+  .poem-lines li:last-child { border-bottom: none; }
+  .poem-lines .idx { color: var(--cinnabar); font-size: 12px; flex: none; width: 36px; white-space: nowrap; }
+  .poem-note {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+  .poem-note .nt { color: var(--ink); font-weight: 600; }
+  .sources-list { margin: 6px 0 0; padding: 0; list-style: none; font-size: 11px; color: var(--ink-faint); }
+  .sources-list li { padding: 1px 0; }
+
+  .win-actions { display: grid; gap: 10px; margin-top: 20px; }
+  .win-actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* 胜利页克制动效：印章轻落、题跋逐行淡入 */
+  #view-win.active .win-head .seal { animation: sealDrop .36s var(--slide-ease) .06s both; }
+  @keyframes sealDrop {
+    0% { opacity: 0; transform: scale(1.14) rotate(-7deg); }
+    70% { opacity: 1; transform: scale(.97) rotate(-3deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+  }
+  .poem-lines li.line-in { animation: lineIn .26s ease both; }
+  @keyframes lineIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 380px) {
+    .toolbar .btn { font-size: 13px; }
+    .board { border-width: 6px; }
+  }
+
+  /* 减少动效偏好：关闭位移动画与脉冲，仅保留即时状态变化 */
+  @media (prefers-reduced-motion: reduce) {
+    .view.active,
+    .tile,
+    .tile::before,
+    .tile.dragging,
+    .tile.just-placed,
+    .tile.hint,
+    .tile.hint .verse,
+    .tile.shake .verse,
+    .tile.hint.shake .verse,
+    .board-overlay,
+    #view-win.active .win-head .seal,
+    .poem-lines li.line-in,
+    .btn {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ==================== 开始页 ==================== -->
+  <section id="view-start" class="view active" aria-label="开始页">
+    <div class="hero">
+      <div>
+        <h1 class="hero-title">诗词华容道</h1>
+        <p class="hero-sub">移字成篇 · 归序见诗</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-start;">
+        <div class="hero-verse">一字一格局<br>乱中见篇章</div>
+        <div class="seal" aria-hidden="true">诗</div>
+      </div>
+    </div>
+
+    <div class="section-label">择局</div>
+    <div class="size-group" id="size-group">
+      <button type="button" class="size-card selected" data-size="3">
+        <div class="name">三乘三 · 八句</div>
+        <div class="desc">入门小局 · 八块归序</div>
+      </button>
+      <button type="button" class="size-card" data-size="4">
+        <div class="name">四乘四 · 十五句</div>
+        <div class="desc">经典华容道 · 十五块归序</div>
+      </button>
+    </div>
+
+    <div class="section-label">选篇 <span id="poem-count" style="color:var(--ink-faint); font-size:11px; letter-spacing:.06em;"></span></div>
+    <div class="poem-list" id="poem-list"></div>
+
+    <div class="start-actions">
+      <button type="button" class="btn primary" id="btn-start">起 局</button>
+    </div>
+
+    <details class="rules">
+      <summary>玩法说明</summary>
+      <div class="rules-body">
+        <p><b>规则</b>：只能将紧邻空格的方块滑入空格，斜向与跨格不可移动。</p>
+        <p><b>目标</b>：按左上角汉字数字「一、二、三……」依次归序，空格落在右下角即成篇。</p>
+        <p><b>操作</b>：点击紧邻缺口的方块，或按住它朝缺口方向滑动；也可用方向键 / WASD 推动方块；<b>H</b> 提示。</p>
+        <p><b>辅助</b>：每局提示有限（三乘三 3 次、四乘四 5 次）。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ==================== 游戏页 ==================== -->
+  <section id="view-game" class="view" aria-label="游戏页">
+    <div class="topbar">
+      <button type="button" class="btn ghost sm" id="btn-back">〈 返回</button>
+      <div class="title-wrap">
+        <div class="t-title" id="game-poem-title">—</div>
+        <div class="t-sub" id="game-poem-sub">—</div>
+      </div>
+      <button type="button" class="btn ghost sm" id="btn-pause">暂歇</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">步 数</div><div class="value" id="stat-moves">0</div></div>
+      <div class="stat"><div class="label">用 时</div><div class="value" id="stat-time">00:00</div></div>
+      <div class="stat"><div class="label">已归位</div><div class="value" id="stat-progress">0/8</div></div>
+    </div>
+
+    <div class="board-stage">
+      <div class="board" id="board" role="group" aria-label="华容道棋盘">
+        <div class="blank-slot" id="blank-slot" aria-hidden="true"></div>
+        <div class="board-overlay" id="board-overlay">
+          <div class="big">暂 歇</div>
+          <button type="button" class="btn primary" id="btn-resume" style="font-size:15px; padding:10px 22px; letter-spacing:.2em;">续 局</button>
+          <button type="button" class="btn sm" id="btn-overlay-restart">重新起局</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-note" id="hint-note" aria-live="polite"></div>
+
+    <div class="toolbar">
+      <button type="button" class="btn" id="btn-hint">提示(剩余3)</button>
+      <button type="button" class="btn" id="btn-restart">重开</button>
+    </div>
+
+    <div class="foot-note">点选紧邻缺口的方块，或按住朝缺口方向拖动<br>方向键 / WASD 可推块 · H 提示</div>
+  </section>
+
+  <!-- ==================== 胜利页 ==================== -->
+  <section id="view-win" class="view" aria-label="胜利页">
+    <div class="win-head">
+      <div class="seal">成</div>
+      <h2>篇 成</h2>
+      <p id="win-sub">字字归位，全诗重现</p>
+    </div>
+
+    <div class="result-strip">
+      <div class="stat"><div class="label">步 数</div><div class="value" id="win-moves">0</div></div>
+      <div class="stat"><div class="label">用 时</div><div class="value" id="win-time">00:00</div></div>
+      <div class="stat"><div class="label">提 示</div><div class="value" id="win-hints">无</div></div>
+    </div>
+    <div class="record-flag" id="win-record"></div>
+
+    <div class="poem-scroll">
+      <div class="ps-title" id="win-title">—</div>
+      <div class="ps-author" id="win-author">—</div>
+      <ol class="poem-lines" id="win-lines"></ol>
+      <div class="poem-note" id="win-note"></div>
+    </div>
+
+    <div class="win-actions">
+      <button type="button" class="btn primary" id="btn-again">重 玩 此 篇</button>
+      <div class="row">
+        <button type="button" class="btn" id="btn-next-poem">换一首</button>
+        <button type="button" class="btn" id="btn-home">返回首页</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================
+   * 诗库：数据结构 { id, title, author, size, lines, ... }
+   * size = 3 -> 3×3（lines 需 8 句）   size = 4 -> 4×4（lines 需 15 句）
+   * 可选扩展字段：tag（全诗/选段/拼盘）、sources（逐句出处）、note（说明）
+   * 后续扩充只需向 POEMS 数组追加符合格式的对象即可。
+   * ========================================================= */
+  const POEMS = [
+    // ---------- 3×3：8 句 ----------
+    {
+      id: "shan-ju-qiu-ming",
+      title: "山居秋暝",
+      author: "〔唐〕王维",
+      size: 3,
+      tag: "全诗",
+      lines: [
+        "空山新雨后", "天气晚来秋",
+        "明月松间照", "清泉石上流",
+        "竹喧归浣女", "莲动下渔舟",
+        "随意春芳歇", "王孙自可留"
+      ]
+    },
+    {
+      id: "deng-gao",
+      title: "登高",
+      author: "〔唐〕杜甫",
+      size: 3,
+      tag: "全诗",
+      lines: [
+        "风急天高猿啸哀", "渚清沙白鸟飞回",
+        "无边落木萧萧下", "不尽长江滚滚来",
+        "万里悲秋常作客", "百年多病独登台",
+        "艰难苦恨繁霜鬓", "潦倒新停浊酒杯"
+      ]
+    },
+    {
+      id: "chun-wang",
+      title: "春望",
+      author: "〔唐〕杜甫",
+      size: 3,
+      tag: "全诗",
+      lines: [
+        "国破山河在", "城春草木深",
+        "感时花溅泪", "恨别鸟惊心",
+        "烽火连三月", "家书抵万金",
+        "白头搔更短", "浑欲不胜簪"
+      ]
+    },
+    {
+      id: "song-you-ren",
+      title: "送友人",
+      author: "〔唐〕李白",
+      size: 3,
+      tag: "全诗",
+      lines: [
+        "青山横北郭", "白水绕东城",
+        "此地一为别", "孤蓬万里征",
+        "浮云游子意", "落日故人情",
+        "挥手自兹去", "萧萧班马鸣"
+      ]
+    },
+    {
+      id: "pinpan-wujue-8",
+      title: "五绝拼盘 · 登楼望月",
+      author: "〔唐〕王之涣、李白",
+      size: 3,
+      tag: "拼盘",
+      note: "由两首五言绝句各取全篇四句合为八句，按诗篇顺序排列。",
+      sources: [
+        "王之涣《登鹳雀楼》", "王之涣《登鹳雀楼》", "王之涣《登鹳雀楼》", "王之涣《登鹳雀楼》",
+        "李白《静夜思》", "李白《静夜思》", "李白《静夜思》", "李白《静夜思》"
+      ],
+      lines: [
+        "白日依山尽", "黄河入海流", "欲穷千里目", "更上一层楼",
+        "床前明月光", "疑是地上霜", "举头望明月", "低头思故乡"
+      ]
+    },
+
+    // ---------- 4×4：15 句 ----------
+    {
+      id: "jiang-jin-jiu",
+      title: "将进酒 · 选段",
+      author: "〔唐〕李白",
+      size: 4,
+      tag: "选段",
+      note: "节录《将进酒》中五至七言短句十五句，略去「君不见」等长句及后半篇。",
+      lines: [
+        "奔流到海不复回", "高堂明镜悲白发", "朝如青丝暮成雪",
+        "人生得意须尽欢", "莫使金樽空对月", "天生我材必有用",
+        "千金散尽还复来", "烹羊宰牛且为乐", "会须一饮三百杯",
+        "岑夫子丹丘生", "将进酒杯莫停", "与君歌一曲",
+        "请君为我倾耳听", "钟鼓馔玉不足贵", "但愿长醉不复醒"
+      ]
+    },
+    {
+      id: "chun-jiang-hua-yue-ye",
+      title: "春江花月夜 · 选段",
+      author: "〔唐〕张若虚",
+      size: 4,
+      tag: "选段",
+      note: "取原诗开篇连续十五句，写春江月色与江畔追问。",
+      lines: [
+        "春江潮水连海平", "海上明月共潮生", "滟滟随波千万里",
+        "何处春江无月明", "江流宛转绕芳甸", "月照花林皆似霰",
+        "空里流霜不觉飞", "汀上白沙看不见", "江天一色无纤尘",
+        "皎皎空中孤月轮", "江畔何人初见月", "江月何年初照人",
+        "人生代代无穷已", "江月年年望相似", "不知江月待何人"
+      ]
+    },
+    {
+      id: "chang-hen-ge",
+      title: "长恨歌 · 选段",
+      author: "〔唐〕白居易",
+      size: 4,
+      tag: "选段",
+      note: "取原诗开篇连续十五句，自「汉皇重色」至「春宵苦短」。",
+      lines: [
+        "汉皇重色思倾国", "御宇多年求不得", "杨家有女初长成",
+        "养在深闺人未识", "天生丽质难自弃", "一朝选在君王侧",
+        "回眸一笑百媚生", "六宫粉黛无颜色", "春寒赐浴华清池",
+        "温泉水滑洗凝脂", "侍儿扶起娇无力", "始是新承恩泽时",
+        "云鬓花颜金步摇", "芙蓉帐暖度春宵", "春宵苦短日高起"
+      ]
+    },
+    {
+      id: "pi-pa-xing",
+      title: "琵琶行 · 选段",
+      author: "〔唐〕白居易",
+      size: 4,
+      tag: "选段",
+      note: "取原诗开篇连续十五句，自「浔阳江头」至「转轴拨弦」。",
+      lines: [
+        "浔阳江头夜送客", "枫叶荻花秋瑟瑟", "主人下马客在船",
+        "举酒欲饮无管弦", "醉不成欢惨将别", "别时茫茫江浸月",
+        "忽闻水上琵琶声", "主人忘归客不发", "寻声暗问弹者谁",
+        "琵琶声停欲语迟", "移船相近邀相见", "添酒回灯重开宴",
+        "千呼万唤始出来", "犹抱琵琶半遮面", "转轴拨弦三两声"
+      ]
+    },
+    {
+      id: "gu-shi-shi-jiu-shou",
+      title: "行行重行行 · 选段",
+      author: "《古诗十九首》",
+      size: 4,
+      tag: "选段",
+      note: "取《古诗十九首·行行重行行》前十五句，末句「努力加餐饭」未录。",
+      lines: [
+        "行行重行行", "与君生别离",
+        "相去万余里", "各在天一涯",
+        "道路阻且长", "会面安可知",
+        "胡马依北风", "越鸟巢南枝",
+        "相去日已远", "衣带日已缓",
+        "浮云蔽白日", "游子不顾反",
+        "思君令人老", "岁月忽已晚", "弃捐勿复道"
+      ]
+    },
+    {
+      id: "pinpan-wujue-15",
+      title: "五绝拼盘 · 山水清音",
+      author: "〔唐〕王之涣、王维、李白",
+      size: 4,
+      tag: "拼盘",
+      note: "四首五言绝句共十六句，取前十五句（略《静夜思》末句「低头思故乡」）。",
+      sources: [
+        "王之涣《登鹳雀楼》", "王之涣《登鹳雀楼》", "王之涣《登鹳雀楼》", "王之涣《登鹳雀楼》",
+        "王维《鹿柴》", "王维《鹿柴》", "王维《鹿柴》", "王维《鹿柴》",
+        "王维《相思》", "王维《相思》", "王维《相思》", "王维《相思》",
+        "李白《静夜思》", "李白《静夜思》", "李白《静夜思》"
+      ],
+      lines: [
+        "白日依山尽", "黄河入海流", "欲穷千里目", "更上一层楼",
+        "空山不见人", "但闻人语响", "返景入深林", "复照青苔上",
+        "红豆生南国", "春来发几枝", "愿君多采撷", "此物最相思",
+        "床前明月光", "疑是地上霜", "举头望明月"
+      ]
+    },
+    {
+      id: "pinpan-qijue-15",
+      title: "七绝拼盘 · 山河行旅",
+      author: "〔唐〕王之涣、李白、杜牧、王昌龄",
+      size: 4,
+      tag: "拼盘",
+      note: "四首七言绝句共十六句，取前十五句（略《芙蓉楼送辛渐》末句「一片冰心在玉壶」）。",
+      sources: [
+        "王之涣《凉州词》", "王之涣《凉州词》", "王之涣《凉州词》", "王之涣《凉州词》",
+        "李白《早发白帝城》", "李白《早发白帝城》", "李白《早发白帝城》", "李白《早发白帝城》",
+        "杜牧《山行》", "杜牧《山行》", "杜牧《山行》", "杜牧《山行》",
+        "王昌龄《芙蓉楼送辛渐》", "王昌龄《芙蓉楼送辛渐》", "王昌龄《芙蓉楼送辛渐》"
+      ],
+      lines: [
+        "黄河远上白云间", "一片孤城万仞山", "羌笛何须怨杨柳", "春风不度玉门关",
+        "朝辞白帝彩云间", "千里江陵一日还", "两岸猿声啼不住", "轻舟已过万重山",
+        "远上寒山石径斜", "白云生处有人家", "停车坐爱枫林晚", "霜叶红于二月花",
+        "寒雨连江夜入吴", "平明送客楚山孤", "洛阳亲友如相问"
+      ]
+    }
+  ];
+
+  const CN_NUM = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四"];
+  const BEST_KEY = "poetry_huarongdao_best_v1";
+
+  // 诗库自检：保证按尺寸分组、每句 5~7 字、拼盘来源齐全
+  POEMS.forEach(p => {
+    const need = p.size === 3 ? 8 : p.size === 4 ? 15 : 0;
+    if (!need || p.lines.length !== need) console.warn("诗库句数与 size 不符：", p.id);
+    p.lines.forEach((line, i) => {
+      if (line.length < 5 || line.length > 7) console.warn("诗句字数超出 5~7：", p.id, i + 1, line);
+    });
+    if (p.sources && p.sources.length !== p.lines.length) console.warn("拼盘来源条数不符：", p.id);
+  });
+
+  /* ==================== 状态 ==================== */
+  const state = {
+    view: "start",
+    size: 3,
+    poemId: POEMS[0].id,
+    board: [],
+    blank: 0,
+    moves: 0,
+    hintsLeft: 3,
+    hintsUsed: 0,
+    elapsed: 0,       // 累计毫秒
+    startTime: 0,     // 本段计时起点
+    running: false,
+    paused: false,
+    hintTile: null,
+    hintPath: [],     // 缓存的提示解法（方块值序列）
+    timerId: null,
+    winTimer: null,   // 最后一步到胜利页的延时句柄
+    tileEls: {},
+    winPending: false
+  };
+
+  const $ = id => document.getElementById(id);
+  const el = {
+    views: { start: $("view-start"), game: $("view-game"), win: $("view-win") },
+    poemList: $("poem-list"),
+    poemCount: $("poem-count"),
+    sizeGroup: $("size-group"),
+    board: $("board"),
+    blankSlot: $("blank-slot"),
+    overlay: $("board-overlay"),
+    hintNote: $("hint-note"),
+    statMoves: $("stat-moves"),
+    statTime: $("stat-time"),
+    statProgress: $("stat-progress"),
+    gameTitle: $("game-poem-title"),
+    gameSub: $("game-poem-sub"),
+    btnHint: $("btn-hint")
+  };
+
+  /* ==================== 工具函数 ==================== */
+  function getHintLimit(size) { return size === 4 ? 5 : 3; }
+  const getPoem = (id = state.poemId) => POEMS.find(p => p.id === id) || POEMS[0];
+  const poemsForSize = size => POEMS.filter(p => p.size === size);
+  const goalBoard = size => {
+    const n = size * size;
+    return Array.from({ length: n }, (_, i) => (i === n - 1 ? 0 : i + 1));
+  };
+  const isSolved = b => b.every((v, i) => v === (i === b.length - 1 ? 0 : i + 1));
+
+  function fmtTime(ms) {
+    const s = Math.floor(ms / 1000);
+    const mm = String(Math.floor(s / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    if (s >= 3600) return String(Math.floor(s / 3600)).padStart(2, "0") + ":" + mm + ":" + ss;
+    return mm + ":" + ss;
+  }
+
+  function loadBest() {
+    try { return JSON.parse(localStorage.getItem(BEST_KEY) || "{}") || {}; }
+    catch { return {}; }
+  }
+  function saveBest(data) {
+    try { localStorage.setItem(BEST_KEY, JSON.stringify(data)); } catch {}
+  }
+  const bestKey = (size, poemId) => size + ":" + poemId;
+
+  function splitVerse(line) {
+    if (line.length <= 4) return [line];
+    if (line.length <= 6) return [line.slice(0, 3), line.slice(3)];
+    return [line.slice(0, 4), line.slice(4)];
+  }
+
+  /* ==================== 规则与求解 ==================== */
+  function neighbors(idx, size) {
+    const r = Math.floor(idx / size), c = idx % size, out = [];
+    if (r > 0) out.push(idx - size);
+    if (r < size - 1) out.push(idx + size);
+    if (c > 0) out.push(idx - 1);
+    if (c < size - 1) out.push(idx + 1);
+    return out;
+  }
+
+  function isSolvable(board, size) {
+    const arr = board.filter(v => v !== 0);
+    let inv = 0;
+    for (let i = 0; i < arr.length; i++)
+      for (let j = i + 1; j < arr.length; j++)
+        if (arr[i] > arr[j]) inv++;
+    if (size % 2 === 1) return inv % 2 === 0;
+    const blankRowFromBottom = size - Math.floor(board.indexOf(0) / size);
+    return (inv + blankRowFromBottom) % 2 === 1;
+  }
+
+  function heuristic(board, size) {
+    let d = 0;
+    for (let i = 0; i < board.length; i++) {
+      const v = board[i];
+      if (!v) continue;
+      const g = v - 1;
+      d += Math.abs(Math.floor(i / size) - Math.floor(g / size)) + Math.abs(i % size - g % size);
+    }
+    // 线性冲突：同行/同列中目标位置顺序颠倒的块对，至少需多绕 2 步
+    for (let r = 0; r < size; r++) {
+      for (let i = 0; i < size; i++) {
+        const a = board[r * size + i];
+        if (!a || Math.floor((a - 1) / size) !== r) continue;
+        for (let j = i + 1; j < size; j++) {
+          const b = board[r * size + j];
+          if (b && Math.floor((b - 1) / size) === r && (a - 1) % size > (b - 1) % size) d += 2;
+        }
+      }
+    }
+    for (let c = 0; c < size; c++) {
+      for (let i = 0; i < size; i++) {
+        const a = board[i * size + c];
+        if (!a || (a - 1) % size !== c) continue;
+        for (let j = i + 1; j < size; j++) {
+          const b = board[j * size + c];
+          if (b && (b - 1) % size === c && Math.floor((a - 1) / size) > Math.floor((b - 1) / size)) d += 2;
+        }
+      }
+    }
+    return d;
+  }
+
+  function shuffleBoard(size) {
+    const n = size * size;
+    const steps = size === 3 ? 110 : 240;
+    let board, blank, prev, tries = 0;
+    do {
+      board = goalBoard(size);
+      blank = n - 1;
+      prev = -1;
+      for (let s = 0; s < steps; s++) {
+        const cand = neighbors(blank, size).filter(i => i !== prev);
+        const next = cand[Math.floor(Math.random() * cand.length)];
+        board[blank] = board[next];
+        board[next] = 0;
+        prev = blank;
+        blank = next;
+      }
+      tries++;
+    } while (
+      (isSolved(board) || !isSolvable(board, size) || heuristic(board, size) < (size === 3 ? 6 : 14)) &&
+      tries < 100
+    );
+    return board;
+  }
+
+  // 加权 A*：一次性求出从当前盘面到终态的方块序列，用于提示并缓存
+  function solvePath(startBoard, size) {
+    if (isSolved(startBoard)) return [];
+    const start = startBoard.slice();
+    const key = b => b.join(",");
+    const goalKey = goalBoard(size).join(",");
+    const WEIGHT = 3.0;
+    const heap = [];
+    const push = node => {
+      heap.push(node);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heap[p].f <= heap[i].f) break;
+        [heap[p], heap[i]] = [heap[i], heap[p]];
+        i = p;
+      }
+    };
+    const pop = () => {
+      const top = heap[0], last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1, r = l + 1;
+          let m = i;
+          if (l < heap.length && heap[l].f < heap[m].f) m = l;
+          if (r < heap.length && heap[r].f < heap[m].f) m = r;
+          if (m === i) break;
+          [heap[i], heap[m]] = [heap[m], heap[i]];
+          i = m;
+        }
+      }
+      return top;
+    };
+
+    const bestG = new Map([[key(start), 0]]);
+    const parent = new Map(); // key -> { prevKey, tile }
+    push({ b: start, g: 0, f: WEIGHT * heuristic(start, size), blank: start.indexOf(0) });
+    const t0 = Date.now();
+    let expanded = 0;
+
+    while (heap.length && expanded < 80000 && Date.now() - t0 < 500) {
+      const cur = pop();
+      const ck = key(cur.b);
+      if (cur.g > (bestG.get(ck) ?? Infinity)) continue;
+      if (ck === goalKey) {
+        const path = [];
+        let k = ck;
+        while (parent.has(k)) {
+          const p = parent.get(k);
+          path.push(p.tile);
+          k = p.prevKey;
+        }
+        return path.reverse();
+      }
+      expanded++;
+      for (const nb of neighbors(cur.blank, size)) {
+        const nbBoard = cur.b.slice();
+        const tile = nbBoard[nb];
+        nbBoard[cur.blank] = tile;
+        nbBoard[nb] = 0;
+        const nk = key(nbBoard);
+        const ng = cur.g + 1;
+        if (ng >= (bestG.get(nk) ?? Infinity)) continue;
+        bestG.set(nk, ng);
+        parent.set(nk, { prevKey: ck, tile });
+        push({ b: nbBoard, g: ng, f: ng + WEIGHT * heuristic(nbBoard, size), blank: nb });
+      }
+    }
+    return null;
+  }
+
+  // 兜底贪心：选使启发值下降最多的合法移动
+  function greedyNextTile(board, size, prevBlank = -1) {
+    const blank = board.indexOf(0);
+    let best = Infinity, pick = null;
+    const all = neighbors(blank, size);
+    const pool = all.filter(i => i !== prevBlank);
+    for (const nb of (pool.length ? pool : all)) {
+      const t = board[nb];
+      board[blank] = t; board[nb] = 0;
+      const score = heuristic(board, size);
+      board[nb] = t; board[blank] = 0;
+      if (score < best) { best = score; pick = t; }
+    }
+    return pick;
+  }
+
+  /* ==================== 计时与成绩 ==================== */
+  function startTimer() {
+    if (state.running) return;
+    state.running = true;
+    state.startTime = Date.now();
+    state.timerId = setInterval(() => {
+      if (state.running) {
+        state.elapsed += Date.now() - state.startTime;
+        state.startTime = Date.now();
+        el.statTime.textContent = fmtTime(state.elapsed);
+      }
+    }, 250);
+  }
+  function stopTimer() {
+    if (state.running) {
+      state.elapsed += Date.now() - state.startTime;
+      state.running = false;
+    }
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    el.statTime.textContent = fmtTime(state.elapsed);
+  }
+  function resetTimer() {
+    stopTimer();
+    state.elapsed = 0;
+    state.startTime = 0;
+    el.statTime.textContent = "00:00";
+  }
+
+  /* ==================== 页面切换 ==================== */
+  function showView(name) {
+    state.view = name;
+    Object.entries(el.views).forEach(([k, v]) => v.classList.toggle("active", k === name));
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function renderStart() {
+    const list = poemsForSize(state.size);
+    el.poemCount.textContent = "共 " + list.length + " 篇";
+    if (!list.some(p => p.id === state.poemId)) state.poemId = list[0].id;
+    const best = loadBest();
+    el.poemList.innerHTML = "";
+    list.forEach(p => {
+      const b = best[bestKey(state.size, p.id)];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "poem-card" + (p.id === state.poemId ? " selected" : "");
+      btn.innerHTML =
+        '<div><div class="p-title"></div><div class="p-meta"></div></div>' +
+        '<div class="p-right"><span class="tag"></span><div class="best-mini"></div></div>';
+      btn.querySelector(".p-title").textContent = p.title;
+      btn.querySelector(".p-meta").textContent = p.author + " · " + p.lines.length + " 句";
+      btn.querySelector(".tag").textContent = p.tag || "诗篇";
+      btn.querySelector(".best-mini").textContent = b ? "最佳 " + b.moves + " 步 / " + fmtTime(b.time) : "";
+      btn.addEventListener("click", () => {
+        state.poemId = p.id;
+        renderStart();
+      });
+      el.poemList.appendChild(btn);
+    });
+  }
+
+  /* ==================== 棋盘渲染 ==================== */
+  function layoutBoard() {
+    const size = state.size;
+    const border = parseFloat(getComputedStyle(el.board).borderLeftWidth) * 2 || 0;
+    const width = el.board.clientWidth - border;
+    const gap = Math.max(4, Math.round(width * (size === 3 ? 0.022 : 0.018)));
+    const cell = (width - gap * (size + 1)) / size;
+    el.board.style.setProperty("--gap", gap + "px");
+    el.board.style.setProperty("--cell", cell + "px");
+    el.board.style.setProperty("--tile-font", Math.max(11, Math.min(18, Math.round(cell * (size === 3 ? 0.24 : 0.17)))) + "px");
+  }
+
+  let boardBuildToken = 0;
+  function buildBoardDOM() {
+    const token = ++boardBuildToken;
+    const poem = getPoem();
+    const size = state.size;
+    // 清空旧方块（保留 blank-slot 与 overlay）
+    Object.values(state.tileEls).forEach(n => n.remove());
+    state.tileEls = {};
+    el.board.classList.add("no-anim");
+    el.board.style.setProperty("--n", size);
+    layoutBoard();
+
+    for (let v = 1; v < size * size; v++) {
+      const line = poem.lines[v - 1];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tile";
+      btn.dataset.tile = String(v);
+      btn.setAttribute("aria-label", "第" + CN_NUM[v - 1] + "句：" + line);
+      const ord = document.createElement("span");
+      ord.className = "ord";
+      ord.textContent = CN_NUM[v - 1];
+      const verse = document.createElement("span");
+      verse.className = "verse";
+      splitVerse(line).forEach(part => {
+        const row = document.createElement("span");
+        row.textContent = part;
+        verse.appendChild(row);
+      });
+      btn.appendChild(ord);
+      btn.appendChild(verse);
+      el.board.appendChild(btn);
+      state.tileEls[v] = btn;
+    }
+    positionBoard();
+    // 先以终态强制 reflow，再在下一帧恢复动画，避免重开/切诗时从旧位置乱滑
+    void el.board.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (token === boardBuildToken) el.board.classList.remove("no-anim");
+    }));
+  }
+
+  function positionBoard() {
+    const size = state.size;
+    const animate = !el.board.classList.contains("no-anim");
+    const newlyPlaced = [];
+    for (let i = 0; i < state.board.length; i++) {
+      const v = state.board[i];
+      const node = v === 0 ? el.blankSlot : state.tileEls[v];
+      if (!node) continue;
+      node.style.setProperty("--x", i % size);
+      node.style.setProperty("--y", Math.floor(i / size));
+      if (v !== 0) {
+        const nowCorrect = i === v - 1;
+        const wasCorrect = node.classList.contains("correct");
+        node.classList.toggle("correct", nowCorrect);
+        if (animate && nowCorrect && !wasCorrect) newlyPlaced.push(node);
+      }
+    }
+    // 归位闪烁放到下一帧，主循环不强制 reflow，避免打断拖动提交的滑入过渡
+    if (newlyPlaced.length) {
+      requestAnimationFrame(() => {
+        newlyPlaced.forEach(node => {
+          if (!node.isConnected) return;
+          clearTimeout(node._flashTimer);
+          node.classList.remove("just-placed");
+          void node.offsetWidth;
+          node.classList.add("just-placed");
+          node._flashTimer = setTimeout(() => node.classList.remove("just-placed"), 300);
+        });
+      });
+    }
+  }
+
+  function clearHint() {
+    if (state.hintTile !== null && state.tileEls[state.hintTile]) {
+      state.tileEls[state.hintTile].classList.remove("hint");
+    }
+    state.hintTile = null;
+    el.hintNote.textContent = "";
+  }
+
+  function refreshStats() {
+    const total = state.size * state.size - 1;
+    let right = 0;
+    for (let i = 0; i < total; i++) if (state.board[i] === i + 1) right++;
+    el.statMoves.textContent = String(state.moves);
+    el.statProgress.textContent = right + "/" + total;
+    el.statTime.textContent = fmtTime(state.elapsed);
+    el.btnHint.textContent = "提示(剩余" + state.hintsLeft + ")";
+    el.btnHint.disabled = state.paused || state.winPending || state.hintsLeft === 0;
+  }
+
+  /* ==================== 游戏流程 ==================== */
+  function newGame(keepPoem = true) {
+    clearTimeout(state.winTimer);
+    state.winTimer = null;
+    stopTimer();
+    clearHint();
+    state.board = shuffleBoard(state.size);
+    state.blank = state.board.indexOf(0);
+    state.moves = 0;
+    state.hintsLeft = getHintLimit(state.size);
+    state.hintsUsed = 0;
+    state.hintPath = [];
+    state.paused = false;
+    state.winPending = false;
+    resetTimer();
+    el.overlay.classList.remove("show");
+    const poem = getPoem();
+    el.gameTitle.textContent = poem.title;
+    el.gameSub.textContent = poem.author + " · " + state.size + "×" + state.size + " · " + poem.lines.length + " 句";
+    buildBoardDOM();
+    refreshStats();
+    if (keepPoem) showView("game");
+  }
+
+  function moveTile(index) {
+    if (state.paused || state.winPending || state.view !== "game") return false;
+    if (Math.abs(Math.floor(index / state.size) - Math.floor(state.blank / state.size)) +
+        Math.abs(index % state.size - state.blank % state.size) !== 1) return false;
+
+    const prevBlank = state.blank;
+    const tile = state.board[index];
+    state.board[prevBlank] = tile;
+    state.board[index] = 0;
+    state.blank = index;
+    state.moves++;
+    if (state.hintPath.length && state.hintPath[0] === tile) state.hintPath.shift();
+    else state.hintPath = [];
+    startTimer();
+    clearHint();
+    positionBoard();
+    refreshStats();
+
+    if (isSolved(state.board)) {
+      state.winPending = true;
+      stopTimer();
+      refreshStats();
+      clearTimeout(state.winTimer);
+      state.winTimer = setTimeout(() => { state.winTimer = null; showWin(); }, 260);
+    }
+    return true;
+  }
+
+  // 方向键 / 滑动：指「方块移动方向」
+  function moveByDir(dr, dc) {
+    const size = state.size;
+    const br = Math.floor(state.blank / size), bc = state.blank % size;
+    const tr = br - dr, tc = bc - dc; // 方块来自的反方向
+    if (tr < 0 || tr >= size || tc < 0 || tc >= size) return false;
+    return moveTile(tr * size + tc);
+  }
+
+  function hint() {
+    if (state.paused || state.winPending) return;
+    if (state.hintsLeft <= 0) {
+      el.hintNote.textContent = "本局提示次数已用完";
+      return;
+    }
+    let tile = state.hintPath.length ? state.hintPath[0] : null;
+    if (tile === null || !neighbors(state.blank, state.size).includes(state.board.indexOf(tile))) {
+      state.hintPath = solvePath(state.board, state.size) || [];
+      tile = state.hintPath.length ? state.hintPath[0] : greedyNextTile(state.board, state.size);
+    }
+    // 兜底校验：任何情况下只给出与空格相邻、且确实在盘面上的合法一步
+    if (tile === null || !neighbors(state.blank, state.size).includes(state.board.indexOf(tile))) {
+      tile = greedyNextTile(state.board, state.size);
+    }
+    if (tile === null || !neighbors(state.blank, state.size).includes(state.board.indexOf(tile))) return;
+    clearHint();
+    state.hintTile = tile;
+    state.tileEls[tile].classList.add("hint");
+    el.hintNote.textContent = "提示：将「" + CN_NUM[tile - 1] + " · " + getPoem().lines[tile - 1] + "」滑入空格";
+    state.hintsLeft--;
+    state.hintsUsed++;
+    refreshStats();
+  }
+
+  function showWin() {
+    if (!state.winPending || state.view !== "game") return;
+    const poem = getPoem();
+    const best = loadBest();
+    const key = bestKey(state.size, poem.id);
+    const prev = best[key];
+    let isNew = false;
+    if (!prev || state.moves < prev.moves || (state.moves === prev.moves && state.elapsed < prev.time)) {
+      best[key] = { moves: state.moves, time: state.elapsed, date: new Date().toISOString() };
+      saveBest(best);
+      isNew = true;
+    }
+    $("win-moves").textContent = String(state.moves);
+    $("win-time").textContent = fmtTime(state.elapsed);
+    $("win-hints").textContent = state.hintsUsed === 0 ? "无" : state.hintsUsed + " 次";
+    let recordText = "";
+    if (isNew) recordText = "★ 新纪录 · 已存入本地最佳";
+    else if (prev) recordText = "本地最佳：" + prev.moves + " 步 / " + fmtTime(prev.time);
+    $("win-record").textContent = recordText;
+    $("win-title").textContent = poem.title;
+    $("win-author").textContent = poem.author;
+
+    const ol = $("win-lines");
+    ol.innerHTML = "";
+    poem.lines.forEach((line, i) => {
+      const li = document.createElement("li");
+      li.className = "line-in";
+      li.style.animationDelay = (i * 22) + "ms";
+      const idx = document.createElement("span");
+      idx.className = "idx";
+      idx.textContent = CN_NUM[i];
+      const txt = document.createElement("span");
+      txt.textContent = line;
+      li.appendChild(idx);
+      li.appendChild(txt);
+      ol.appendChild(li);
+    });
+
+    const note = $("win-note");
+    note.innerHTML = "";
+    if (poem.note) {
+      const p = document.createElement("div");
+      p.innerHTML = '<span class="nt">出处说明：</span>';
+      p.appendChild(document.createTextNode(poem.note));
+      note.appendChild(p);
+    }
+    if (poem.sources) {
+      const ul = document.createElement("ul");
+      ul.className = "sources-list";
+      // 合并连续相同出处
+      let i = 0;
+      while (i < poem.sources.length) {
+        let j = i + 1;
+        while (j < poem.sources.length && poem.sources[j] === poem.sources[i]) j++;
+        const li = document.createElement("li");
+        li.textContent = CN_NUM[i] + (j - i > 1 ? "～" + CN_NUM[j - 1] : "") + "：" + poem.sources[i];
+        ul.appendChild(li);
+        i = j;
+      }
+      note.appendChild(ul);
+    }
+    showView("win");
+  }
+
+  function nextPoem() {
+    const list = poemsForSize(state.size);
+    const idx = list.findIndex(p => p.id === state.poemId);
+    state.poemId = list[(idx + 1) % list.length].id;
+    newGame();
+  }
+
+  /* ==================== 输入绑定 ==================== */
+  // 开始页
+  el.sizeGroup.addEventListener("click", e => {
+    const card = e.target.closest(".size-card");
+    if (!card) return;
+    state.size = Number(card.dataset.size);
+    el.sizeGroup.querySelectorAll(".size-card").forEach(c => c.classList.toggle("selected", c === card));
+    renderStart();
+  });
+  $("btn-start").addEventListener("click", () => newGame());
+
+  // 游戏页按钮
+  $("btn-back").addEventListener("click", () => {
+    clearTimeout(state.winTimer);
+    state.winTimer = null;
+    stopTimer();
+    renderStart();
+    showView("start");
+  });
+  $("btn-pause").addEventListener("click", () => {
+    state.paused = !state.paused;
+    if (state.paused) stopTimer(); else if (state.moves > 0) startTimer();
+    el.overlay.classList.toggle("show", state.paused);
+    refreshStats();
+  });
+  $("btn-resume").addEventListener("click", () => $("btn-pause").click());
+  $("btn-overlay-restart").addEventListener("click", () => newGame());
+  $("btn-restart").addEventListener("click", () => newGame());
+  el.btnHint.addEventListener("click", hint);
+
+  // 胜利页按钮
+  $("btn-again").addEventListener("click", () => newGame());
+  $("btn-next-poem").addEventListener("click", nextPoem);
+  $("btn-home").addEventListener("click", () => { renderStart(); showView("start"); });
+
+  // 棋盘手势：只有紧邻空格的方块可动；轻点滑入、朝空格方向拖动实时跟随并吸附
+  const DRAG_MIN = 18;
+  let ptr = null;
+
+  function isAdjacentToBlank(idx) {
+    return Math.abs(Math.floor(idx / state.size) - Math.floor(state.blank / state.size)) +
+           Math.abs(idx % state.size - state.blank % state.size) === 1;
+  }
+  let shakeTimer = null;
+  function shakeTile(tileValue) {
+    const node = state.tileEls[tileValue];
+    if (!node) return;
+    clearTimeout(shakeTimer);
+    Object.values(state.tileEls).forEach(n => n.classList.remove("shake"));
+    void node.offsetWidth;
+    node.classList.add("shake");
+    shakeTimer = setTimeout(() => node.classList.remove("shake"), 300);
+  }
+  function releaseDrag(p) {
+    if (p && p.node) {
+      p.node.classList.remove("dragging");
+      void p.node.offsetWidth; // 以当前拖拽位置固定过渡起点，再平滑回弹
+      p.node.style.setProperty("--dx", "0px");
+      p.node.style.setProperty("--dy", "0px");
+    }
+  }
+  function commitDrag(p) {
+    if (p.node) {
+      p.node.classList.remove("dragging"); // 恢复 transition，视觉仍停在拖拽位置
+      void p.node.offsetWidth;             // 强制 reflow，固定当前拖拽位置为过渡起点
+    }
+    requestAnimationFrame(() => {
+      if (state.paused || state.winPending || state.view !== "game" || !p.node || !p.node.isConnected) {
+        releaseDrag(p); // 提交前被打断则平滑回弹，不产生跳变
+        return;
+      }
+      // 先清零偏移，再在同一帧内更新 --x/--y，过渡起点即为当前拖拽位置
+      p.node.style.setProperty("--dx", "0px");
+      p.node.style.setProperty("--dy", "0px");
+      moveTile(p.idx);
+    });
+  }
+
+  el.board.addEventListener("pointerdown", e => {
+    if (state.paused || state.winPending) return;
+    const node = e.target.closest(".tile");
+    const tile = node ? Number(node.dataset.tile) : null;
+    const idx = tile !== null ? state.board.indexOf(tile) : -1;
+    const adjacent = idx >= 0 && isAdjacentToBlank(idx);
+    const cs = getComputedStyle(el.board);
+    ptr = {
+      id: e.pointerId, x: e.clientX, y: e.clientY,
+      tile, idx, node, adjacent, dragging: false,
+      dirR: 0, dirC: 0, axis: null,
+      cell: parseFloat(cs.getPropertyValue("--cell")),
+      gap: parseFloat(cs.getPropertyValue("--gap"))
+    };
+    if (adjacent) {
+      ptr.dirR = Math.floor(state.blank / state.size) - Math.floor(idx / state.size);
+      ptr.dirC = state.blank % state.size - idx % state.size;
+      ptr.axis = ptr.dirR !== 0 ? "y" : "x";
+    }
+    try { el.board.setPointerCapture(e.pointerId); } catch {}
+  });
+
+  el.board.addEventListener("pointermove", e => {
+    if (state.paused || state.winPending || state.view !== "game") {
+      releaseDrag(ptr);
+      ptr = null;
+      return;
+    }
+    if (!ptr || ptr.id !== e.pointerId || !ptr.adjacent) return;
+    const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+    const along = ptr.axis === "x" ? dx * ptr.dirC : dy * ptr.dirR;
+    if (!ptr.dragging && Math.hypot(dx, dy) < 6) return;
+    ptr.dragging = true;
+    ptr.node.classList.add("dragging");
+    // 朝空格方向充分跟手；回拖则阻尼轻微跟手，松手后回弹
+    const clamped = along > 0 ? Math.min(ptr.cell + ptr.gap, along) : Math.max(-8, along * 0.18);
+    if (ptr.axis === "x") {
+      ptr.node.style.setProperty("--dx", (clamped * ptr.dirC) + "px");
+      ptr.node.style.setProperty("--dy", "0px");
+    } else {
+      ptr.node.style.setProperty("--dx", "0px");
+      ptr.node.style.setProperty("--dy", (clamped * ptr.dirR) + "px");
+    }
+  });
+
+  el.board.addEventListener("pointerup", e => {
+    if (!ptr || ptr.id !== e.pointerId) return;
+    const p = ptr;
+    ptr = null;
+    if (state.paused || state.winPending || state.view !== "game") {
+      releaseDrag(p);
+      return;
+    }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (p.tile === null) {
+      // 从缺口起手滑动：将对应方向的相邻块拉入空格
+      if (dist >= DRAG_MIN) {
+        if (Math.abs(dx) > Math.abs(dy)) moveByDir(0, dx < 0 ? -1 : 1);
+        else moveByDir(dy < 0 ? -1 : 1, 0);
+      }
+      return;
+    }
+    if (!p.adjacent) {
+      if (dist >= DRAG_MIN || dist < 10) shakeTile(p.tile);
+      return;
+    }
+    const along = p.axis === "x" ? dx * p.dirC : dy * p.dirR;
+    if (p.dragging && along >= DRAG_MIN) {
+      commitDrag(p); // 从当前拖拽位置平滑滑入空格，原位置成为新缺口
+    } else if (p.dragging) {
+      releaseDrag(p); // 未达阈值则平滑回弹
+      if (along < -DRAG_MIN) shakeTile(p.tile);
+    } else if (dist < 10) {
+      moveTile(p.idx); // 轻点相邻块滑入空格
+    } else {
+      shakeTile(p.tile); // 方向不合法：轻微抖动并留在原位
+    }
+  });
+
+  el.board.addEventListener("pointercancel", () => {
+    releaseDrag(ptr);
+    ptr = null;
+  });
+
+  // 键盘：方向键 / WASD 推动方块，H 提示
+  document.addEventListener("keydown", e => {
+    if (state.view !== "game" || state.paused || state.winPending) return;
+    const k = e.key.toLowerCase();
+    const dirs = {
+      arrowup: [-1, 0], w: [-1, 0],
+      arrowdown: [1, 0], s: [1, 0],
+      arrowleft: [0, -1], a: [0, -1],
+      arrowright: [0, 1], d: [0, 1]
+    };
+    if (dirs[k]) { e.preventDefault(); moveByDir(dirs[k][0], dirs[k][1]); }
+    else if (k === "h") { e.preventDefault(); hint(); }
+  });
+
+  // 窗口缩放时重新计算格子尺寸
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { if (state.view === "game") layoutBoard(); }).observe(el.board);
+  } else {
+    window.addEventListener("resize", () => { if (state.view === "game") layoutBoard(); });
+  }
+
+  renderStart();
+})();
+</script>
+</body>
+</html>
