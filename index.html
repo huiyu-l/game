@@ -1,0 +1,3866 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>诗词魔法对决 · 古道赶考</title>
+<style>
+/* ============================================================
+   诗词魔法对决 · 单文件骨架样式
+   配色：靛青 #2f5f73 / 朱红 #c63a2b / 暗金 #d4a44a / 米白 #fbf6ea
+   ============================================================ */
+:root{
+  --indigo:#2f5f73;
+  --vermilion:#c63a2b;
+  --gold:#d4a44a;
+  --cream:#fbf6ea;
+  --ink:#23424f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;               /* 关键：禁止横向/纵向溢出 */
+  font-family:"STKaiti","KaiTi","Songti SC","SimSun",serif;
+  color:var(--ink);
+  background:var(--cream);
+  -webkit-tap-highlight-color:transparent;
+}
+#app{
+  position:relative;
+  width:100%;
+  height:100vh;
+  height:100dvh;                 /* 移动端地址栏适配 */
+  overflow:hidden;
+}
+
+/* ---------- 所有内联 SVG 的统一尺寸约束 ---------- */
+svg{display:block;max-width:100%;height:auto}
+
+/* ---------- 屏幕切换 ---------- */
+.screen{
+  position:absolute;inset:0;
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+}
+.screen.active{display:flex}
+
+/* ============ 主菜单 ============ */
+#menu-screen{
+  align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 22%,#fdf8ec 0%,#f3ead2 45%,#dce9dd 100%);
+}
+.menu-scenery{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.menu-sun{
+  position:absolute;top:12%;right:18%;
+  width:18vmin;height:18vmin;border-radius:50%;
+  background:radial-gradient(circle,#f6d98a 0%,#eec26a 70%,rgba(238,194,106,0) 72%);
+  opacity:.85;
+}
+.menu-hill{position:absolute;left:-10%;width:120%;bottom:0;overflow:hidden}
+.menu-hill.back{
+  height:42%;background:#8fb8a6;
+  clip-path:polygon(0 100%,0 60%,12% 38%,25% 62%,40% 25%,55% 58%,70% 30%,85% 60%,100% 40%,100% 100%);
+  opacity:.55;
+}
+.menu-hill.front{
+  height:28%;background:#5e9389;
+  clip-path:polygon(0 100%,0 55%,15% 35%,32% 62%,50% 30%,68% 60%,84% 38%,100% 62%,100% 100%);
+  opacity:.8;
+}
+.menu-inner{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;
+  padding:12px 20px;text-align:center;
+  width:min(92vw,480px);
+}
+/* 静音开关：主菜单与 HUD 共用样式 */
+.btn-mute{
+  position:absolute;top:10px;right:10px;z-index:6;
+  border:2px solid var(--indigo);background:rgba(251,246,234,.92);color:var(--indigo);
+  border-radius:8px;padding:4px 10px;font-family:inherit;
+  font-size:clamp(11px,2.8vmin,13px);letter-spacing:.06em;cursor:pointer;
+  touch-action:manipulation;box-shadow:0 2px 0 rgba(47,95,115,.2);
+}
+.btn-mute:active{transform:translateY(2px);box-shadow:none}
+.btn-mute[aria-pressed="true"]{opacity:.72}
+.hud .btn-mute{position:static;flex:0 0 auto;padding:3px 8px;font-size:clamp(10px,2.5vmin,12px)}
+/* 玩法说明：主菜单右上角圆形「？」，位于音效开关左侧 */
+.btn-help{
+  position:absolute;top:10px;right:104px;z-index:6;
+  width:32px;height:32px;border-radius:50%;
+  border:2px solid var(--indigo);background:rgba(251,246,234,.92);color:var(--indigo);
+  font-family:inherit;font-size:clamp(15px,4vmin,18px);font-weight:700;line-height:1;
+  display:grid;place-items:center;cursor:pointer;
+  touch-action:manipulation;box-shadow:0 2px 0 rgba(47,95,115,.2);
+}
+.btn-help:active{transform:translateY(2px);box-shadow:none}
+/* 古风卷轴 / 宣纸玩法说明 */
+.help-overlay{padding:16px}
+.help-box{
+  width:min(92vw,440px);max-height:88dvh;overflow:auto;
+  background:var(--cream);border:3px solid var(--gold);
+  border-top:12px solid var(--gold);border-bottom:12px solid var(--gold);
+  border-radius:12px;padding:14px 20px 16px;text-align:center;
+  box-shadow:0 12px 40px rgba(0,0,0,.25);
+}
+.help-title{font-size:clamp(20px,5.8vmin,28px);color:var(--vermilion);letter-spacing:.14em;margin-bottom:8px}
+.help-list{list-style:none;text-align:left;font-size:clamp(12px,3.2vmin,14px);color:var(--ink);line-height:1.6}
+.help-list li{padding:6px 2px;border-bottom:1px dashed rgba(47,95,115,.25)}
+.help-list li:last-child{border-bottom:none}
+.help-list b{color:var(--indigo)}
+.help-box .btn{margin:12px auto 0}
+.title-seal{
+  width:clamp(48px,12vmin,72px);height:clamp(48px,12vmin,72px);
+  display:grid;place-items:center;
+  background:var(--vermilion);color:var(--cream);
+  font-size:clamp(28px,7vmin,42px);
+  border-radius:8px;
+  box-shadow:0 4px 0 rgba(0,0,0,.12),inset 0 0 0 4px rgba(251,246,234,.35);
+  transform:rotate(-4deg);margin-bottom:8px;
+}
+.game-title{
+  font-size:clamp(30px,8vmin,54px);
+  letter-spacing:.12em;color:var(--indigo);
+  text-shadow:2px 2px 0 var(--gold),5px 5px 0 rgba(47,95,115,.12);
+}
+.game-subtitle{
+  margin-top:6px;font-size:clamp(13px,3.6vmin,18px);
+  color:var(--ink);letter-spacing:.08em;
+}
+.menu-buttons{
+  margin-top:clamp(10px,1.8vh,18px);
+  display:flex;flex-direction:column;gap:clamp(8px,1.3vh,12px);width:100%;
+}
+/* 主菜单精简：五按钮 + 紧凑单行状态 */
+.btn.btn-study-entry{background:linear-gradient(180deg,#f7efdc,#e9dfc5);border-color:#8a6a2f;color:#5d4a25}
+.btn.btn-study-entry:hover{background:#f3ead2}
+.btn{
+  cursor:pointer;border:2px solid var(--indigo);border-radius:10px;
+  padding:clamp(7px,1.2vh,11px) 20px;background:var(--cream);color:var(--indigo);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  box-shadow:0 4px 0 rgba(47,95,115,.25);font-family:inherit;touch-action:manipulation;
+  transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(47,95,115,.25)}
+.btn-cn{font-size:clamp(16px,4.5vmin,21px);letter-spacing:.18em;font-weight:700}
+.btn-sub{font-size:clamp(10px,2.6vmin,12px);opacity:.75;letter-spacing:.05em}
+.btn-primary{background:var(--vermilion);border-color:#9d2b20;color:var(--cream);box-shadow:0 4px 0 #7d2119}
+.btn-primary:active{box-shadow:0 1px 0 #7d2119}
+.btn-primary .btn-sub{color:#fff3e6}
+.btn-secondary:hover{background:#f3ead2}
+.menu-status{
+  margin-top:8px;font-size:clamp(11px,2.9vmin,13px);color:var(--indigo);
+  letter-spacing:.02em;line-height:1.5;white-space:nowrap;
+}
+.menu-hint{margin-top:8px;font-size:clamp(11px,2.8vmin,13px);color:#45635c;text-shadow:0 1px 0 rgba(251,246,234,.75)}
+.btn:disabled{opacity:.55;cursor:default;box-shadow:none}
+.btn:disabled:active{transform:none}
+.btn[hidden]{display:none}
+
+/* ============ 关卡界面 ============ */
+#game-screen{background:#dce9dd}
+
+/* ---------- 顶部 HUD ---------- */
+.hud{
+  position:relative;z-index:10;flex:0 0 auto;
+  background:rgba(251,246,234,.94);
+  border-bottom:3px solid var(--gold);
+  padding:8px clamp(10px,3vw,22px);
+  box-shadow:0 3px 12px rgba(47,95,115,.18);
+}
+.hud-row{display:flex;align-items:center;gap:clamp(8px,2.5vw,18px)}
+.hud-top{justify-content:space-between;margin-bottom:6px}
+.hud-bottom{justify-content:space-between}
+.btn-back{
+  flex:0 0 auto;border:2px solid var(--indigo);background:transparent;color:var(--indigo);
+  border-radius:8px;padding:4px 10px;font-size:clamp(12px,3vmin,14px);
+  font-family:inherit;cursor:pointer;touch-action:manipulation;
+}
+.hud-cell{display:flex;flex-direction:column;min-width:0}
+.hud-cell:not(.stat){text-align:center}
+.hud-cell.stat{align-items:center}
+.hud-label{font-size:clamp(9px,2.4vmin,11px);color:#7a8b84;letter-spacing:.1em}
+.hud-value{
+  font-size:clamp(14px,4vmin,19px);color:var(--indigo);font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw;
+}
+.hud-value.combo{color:var(--vermilion)}
+.hud-value.combo.crit{color:var(--gold);text-shadow:0 0 8px rgba(196,151,60,.55)}
+/* 墨怪施法提示与黑雾：pointer-events:none，不挡手牌 */
+.skill-notice{
+  position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);
+  z-index:14;max-width:94%;padding:6px 12px;border-radius:8px;
+  background:rgba(35,46,54,.94);border:1px solid var(--gold);
+  color:var(--cream);font-size:clamp(10px,2.7vmin,13px);line-height:1.45;
+  text-align:center;white-space:normal;pointer-events:none;
+  box-shadow:0 4px 14px rgba(20,28,34,.35);animation:noticePop .28s ease-out;
+}
+.skill-notice[hidden]{display:none}
+/* 妖怪技能提示：按妖怪外形调整描边底色 */
+.skill-notice.tone-ink{border-color:var(--gold);background:rgba(35,46,54,.94)}
+.skill-notice.tone-scroll{border-color:#d9b878;background:rgba(78,60,38,.94)}
+.skill-notice.tone-water{border-color:#7ec4cf;background:rgba(30,72,88,.94)}
+.skill-notice.tone-stone{border-color:#b9b5a8;background:rgba(72,74,70,.94)}
+.skill-notice.tone-boss{border-color:#e0a35c;background:rgba(52,30,34,.95)}
+@keyframes noticePop{
+  from{opacity:0;transform:translate(-50%,8px)}
+  to{opacity:1;transform:translate(-50%,0)}
+}
+.hand-area.ink-mist::before,.hand-area.water-mist::before,.hand-area.stone-mist::before{
+  content:'';position:absolute;inset:0;z-index:9;pointer-events:none;
+  animation:inkMist .55s ease-out forwards;
+}
+.hand-area.ink-mist::before{
+  background:radial-gradient(ellipse at 50% 45%,rgba(24,32,38,.72),rgba(24,32,38,.2) 70%,transparent);
+}
+.hand-area.water-mist::before{
+  background:radial-gradient(ellipse at 50% 45%,rgba(47,118,138,.6),rgba(126,196,207,.18) 70%,transparent);
+}
+.hand-area.stone-mist::before{
+  background:linear-gradient(180deg,rgba(112,110,102,.55),rgba(160,156,142,.18) 60%,transparent);
+}
+@keyframes inkMist{
+  0%{opacity:0}
+  25%{opacity:1}
+  100%{opacity:0}
+}
+.hud-value.timer{color:var(--gold);font-variant-numeric:tabular-nums;display:inline-block}
+/* 最后两秒：古风青金色轻微脉冲，不用红闪 */
+.hud-value.timer.urgent{animation:timerPulse .9s ease-in-out infinite;color:var(--indigo)}
+@keyframes timerPulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.12);opacity:.78}
+}
+.hud-value.brush{color:#8a6a2f}
+/* 成长条：等级经验 / 诗成能量 / 笔墨 / 大招按钮 */
+.hud-grow{
+  margin-top:6px;padding-top:5px;border-top:1px dashed rgba(47,95,115,.28);
+  gap:clamp(6px,2vw,14px);align-items:center;
+}
+.grow-cell{display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 0}
+.grow-cell.energy-cell{flex:1.2 1 0}
+.grow-cell.brush-cell{flex:0 0 auto}
+.grow-name{font-size:clamp(9px,2.3vmin,11px);color:var(--indigo);white-space:nowrap;font-weight:700}
+.mini-bar{
+  flex:1 1 auto;min-width:18px;height:8px;
+  background:#e5dcc6;border:1px solid var(--indigo);border-radius:6px;overflow:hidden;
+}
+.mini-fill{height:100%;width:0;transition:width .25s ease}
+.exp-fill{background:linear-gradient(90deg,#5e9389,#8fb8a6)}
+.energy-fill{background:linear-gradient(90deg,#d4a44a,#f0cf7a)}
+.btn-ult{
+  flex:0 0 auto;cursor:pointer;border:2px solid var(--vermilion);border-radius:8px;
+  padding:3px 10px;background:var(--vermilion);color:var(--cream);
+  font-family:inherit;font-size:clamp(11px,2.8vmin,13px);letter-spacing:.1em;font-weight:700;
+  box-shadow:0 2px 0 #7d2119;
+}
+.btn-ult:disabled{opacity:.45;cursor:default;box-shadow:none}
+.btn-ult:not(:disabled){touch-action:manipulation}
+.btn-ult:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+/* 笔墨消耗道具：静心茶 / 破墨符 / 强记丹 */
+.hud-items{
+  margin-top:5px;padding-top:4px;border-top:1px dashed rgba(47,95,115,.22);
+  gap:clamp(4px,1.6vw,8px);align-items:stretch;
+}
+.item-balance{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2px 5px;border-radius:6px;background:rgba(212,164,74,.14);
+  border:1px solid rgba(138,106,47,.35);color:#6b5228;
+  font-size:clamp(9px,2.4vmin,10px);font-weight:700;line-height:1.25;white-space:nowrap;
+}
+.item-balance b{font-size:clamp(12px,3.2vmin,14px);color:#8a5a1e;font-variant-numeric:tabular-nums}
+.btn-item{
+  flex:1 1 0;min-width:0;border:1.5px solid #8a6a2f;border-radius:7px;
+  background:rgba(251,246,234,.92);color:#6b5228;font-family:inherit;
+  padding:3px 2px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;line-height:1.25;
+  font-size:clamp(10px,2.6vmin,12px);font-weight:700;cursor:pointer;
+  touch-action:manipulation;box-shadow:0 2px 0 rgba(138,106,47,.2);
+}
+.btn-item:active{transform:translateY(1px);box-shadow:none}
+.btn-item:disabled{opacity:.42;cursor:default;box-shadow:none;transform:none}
+.btn-item.confirming{
+  background:#f5dfae;border-color:var(--vermilion);color:#9d2b20;
+  animation:itemPulse .6s ease-in-out infinite alternate;
+}
+@keyframes itemPulse{
+  from{box-shadow:0 0 0 0 rgba(198,58,43,.3)}
+  to{box-shadow:0 0 0 3px rgba(198,58,43,.3)}
+}
+.btn-item .item-cost{font-size:clamp(9px,2.4vmin,10px);opacity:.82;font-weight:400;white-space:nowrap}
+.btn-item.confirming .item-cost{opacity:1;font-weight:700}
+.hp-box{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.hp-bar{
+  flex:1 1 auto;min-width:40px;height:12px;
+  background:#e5dcc6;border:2px solid var(--indigo);border-radius:8px;overflow:hidden;
+}
+.hp-fill{
+  height:100%;width:100%;
+  background:linear-gradient(90deg,var(--vermilion),#e2604a);
+  transition:width .25s ease;
+}
+.hp-text{font-size:clamp(11px,3vmin,14px);color:var(--vermilion);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+
+/* ---------- 中部场景 ---------- */
+.scene{
+  position:relative;flex:1 1 auto;min-height:0;
+  overflow:hidden;
+}
+.layer{position:absolute;inset:0;overflow:hidden}
+.sky{background:linear-gradient(180deg,#fbf6ea 0%,#f3e3c0 32%,#dbe9dc 66%,#bcd6cb 100%)}
+.parallax{display:flex;width:200%;height:100%;will-change:transform}
+.parallax .tile{
+  width:50%;height:100%;flex:0 0 50%;
+  display:block;overflow:hidden;
+}
+/* 视差背景 SVG 需铺满层高：外层 .layer/.tile 已 overflow:hidden，不会撑爆 */
+.parallax .tile svg{width:100%;height:100%;max-width:100%}
+
+.mountains{bottom:0;top:auto;height:52%;animation:scrollX 42s linear infinite}
+.midground{bottom:18%;top:auto;height:32%;animation:scrollX 22s linear infinite}
+.ground{bottom:0;top:auto;height:20%;animation:scrollX 9s linear infinite}
+@keyframes scrollX{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+
+/* 诗句卷轴 */
+.scroll-poem{
+  position:absolute;z-index:5;
+  top:10%;left:50%;transform:translateX(-50%);
+  width:min(74vw,460px);
+  display:flex;align-items:stretch;
+  filter:drop-shadow(0 4px 8px rgba(47,95,115,.2));
+}
+.scroll-rod{
+  flex:0 0 14px;border-radius:8px;
+  background:linear-gradient(90deg,#a97f3c,var(--gold),#a97f3c);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);
+}
+.scroll-paper{
+  flex:1 1 auto;background:var(--cream);
+  border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);
+  padding:10px 14px;text-align:center;
+}
+.scroll-title{font-size:clamp(13px,3.6vmin,17px);color:var(--indigo);letter-spacing:.3em}
+.scroll-placeholder{margin-top:6px;font-size:clamp(13px,3.5vmin,18px);color:var(--indigo);letter-spacing:.15em;line-height:1.8;min-height:1.8em}
+.scroll-placeholder.idea-text{font-size:clamp(12px,3.3vmin,16px);letter-spacing:.06em;line-height:1.7}
+.monster-hp-line{margin-top:6px;font-size:clamp(10px,2.8vmin,13px);color:var(--vermilion);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+
+/* 角色剪影：外层 .actors 裁剪，SVG 用宽度控制 + height:auto 自适应 */
+.actors{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.actor{
+  position:absolute;bottom:12%;
+  display:flex;flex-direction:column;align-items:center;
+  max-width:40%;
+}
+.figure{max-width:100%;height:auto;display:block}
+/* 小书童：取消整体上下浮动，改为双腿与衣摆交替摆动，模拟持续赶路 */
+.scholar{left:12%;color:var(--indigo);z-index:2}
+.scholar .figure{width:clamp(56px,15vw,112px)}
+.scholar .leg,.scholar .robe,.scholar .bookbox{
+  transform-box:fill-box;transform-origin:top center;
+}
+.scholar .leg{animation:legSwing .68s ease-in-out infinite alternate}
+.scholar .leg-r{animation-delay:-.34s}
+.scholar .robe{animation:robeSwing .68s ease-in-out infinite alternate}
+.scholar .bookbox{animation:boxSwing .68s ease-in-out infinite alternate}
+.scholar .brush-hand{transform-box:fill-box;transform-origin:bottom left;animation:brushBob .68s ease-in-out infinite alternate}
+@keyframes legSwing{
+  from{transform:rotate(-18deg)}
+  to{transform:rotate(18deg)}
+}
+@keyframes robeSwing{
+  from{transform:rotate(-3deg)}
+  to{transform:rotate(3deg)}
+}
+@keyframes boxSwing{
+  from{transform:rotate(4deg) translateY(1px)}
+  to{transform:rotate(-4deg) translateY(-1px)}
+}
+@keyframes brushBob{
+  from{transform:rotate(-5deg)}
+  to{transform:rotate(6deg)}
+}
+/* 墨妖：不规则墨团轻微浮沉，飘散墨点缓慢游移；按妖怪变体微调色调、体型与节奏 */
+.actor.monster{right:10%;color:#23424f;z-index:1;animation:inkFloat 2.6s ease-in-out infinite}
+.monster .figure{width:clamp(78px,20vw,150px)}
+.monster[data-monster="scroll"]{color:#2e4d55;animation-duration:3.1s}
+.monster[data-monster="scroll"] .figure{width:clamp(84px,21vw,160px)}
+.monster[data-monster="water"]{color:#1d3e52;animation-duration:2.9s}
+.monster[data-monster="water"] .figure{width:clamp(80px,20.5vw,156px)}
+.monster[data-monster="stone"]{color:#303f3c;animation-duration:3.4s}
+.monster[data-monster="stone"] .figure{width:clamp(88px,22vw,166px)}
+.monster[data-monster="boss"]{color:#152a34;animation-duration:3.6s}
+.monster[data-monster="boss"] .figure{width:clamp(98px,25vw,186px)}
+.monster .ink-dot{transform-box:fill-box;transform-origin:center;animation:dotDrift 3.2s ease-in-out infinite alternate}
+.monster .ink-dot:nth-of-type(2n){animation-delay:-1.1s}
+.monster .ink-dot:nth-of-type(3n){animation-delay:-2s}
+@keyframes inkFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+@keyframes dotDrift{
+  from{transform:translate(-3px,2px) scale(.9);opacity:.55}
+  to{transform:translate(4px,-5px) scale(1.15);opacity:.95}
+}
+
+/* ---------- 底部手牌（占位，无点击事件） ---------- */
+.hand-area{
+  position:relative;z-index:10;flex:0 0 auto;
+  background:rgba(47,95,115,.1);
+  border-top:3px solid var(--gold);
+  padding:10px clamp(8px,3vw,20px) 8px;
+}
+.hand{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,2.5vw,16px);
+  max-width:640px;margin:0 auto;width:100%;overflow:hidden;
+}
+/* 超过 6 张时改为横向滑动，避免挤压与溢出 */
+.hand.scrollable{
+  flex-wrap:nowrap;justify-content:flex-start;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;padding-bottom:2px;
+}
+.hand.scrollable .card{flex:0 0 clamp(64px,18vw,96px);scroll-snap-align:center}
+.card{
+  flex:1 1 0;min-width:0;max-width:110px;
+  aspect-ratio:3/4;overflow:hidden;
+  background:var(--cream);border:2px solid var(--gold);border-radius:8px;
+  box-shadow:0 4px 0 rgba(47,95,115,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+}
+.card-word{font-size:clamp(22px,7vmin,36px);color:var(--indigo);font-weight:700}
+.card.idea-card .card-word{
+  display:block;max-width:100%;
+  font-size:clamp(10px,2.6vmin,13px);line-height:1.3;letter-spacing:0;
+  text-align:center;word-break:break-all;overflow-wrap:anywhere;padding:0 2px;
+}
+.card-tag{font-size:clamp(9px,2.4vmin,11px);color:#9a8c6a;white-space:nowrap}
+.hand-hint{text-align:center;margin-top:6px;font-size:clamp(10px,2.6vmin,12px);color:#6b7f78}
+.rank-list{
+  list-style:none;max-height:52vh;overflow:auto;text-align:left;
+  font-size:clamp(12px,3.2vmin,15px);color:var(--ink);
+}
+.rank-list li{
+  display:flex;justify-content:space-between;gap:8px;
+  padding:6px 4px;border-bottom:1px dashed rgba(47,95,115,.28);
+}
+.rank-list li:last-child{border-bottom:none}
+.rank-empty{text-align:center;color:#8a8f86;margin:10px 0}
+
+/* ---------- 战斗反馈：仅保留字牌自身轻反馈 ---------- */
+/* 动态字牌可点击 */
+.card{
+  cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  transition:transform .06s ease,box-shadow .06s ease,background .06s ease;
+}
+.card:active,.card.pressed{
+  transform:translateY(3px) scale(.98);
+  box-shadow:0 1px 0 rgba(47,95,115,.25);background:#f4ecd8;
+}
+/* 命中：字牌轻轻上扬 */
+.card-hit{animation:cardLift .36s ease-out forwards;pointer-events:none}
+@keyframes cardLift{
+  0%{transform:translateY(0) rotate(0);opacity:1}
+  100%{transform:translateY(-8px) rotate(-4deg);opacity:.6}
+}
+/* 误击：字牌碎裂墨化消失 */
+.card-miss{animation:cardShatter .48s ease-in forwards;pointer-events:none}
+@keyframes cardShatter{
+  0%{transform:translateX(0) scale(1);opacity:1;background:var(--cream)}
+  20%{transform:translateX(-5px) rotate(-4deg) scale(1.02);background:#e2dcd0}
+  45%{transform:translateX(5px) rotate(4deg) scale(.95);background:#5b707a;color:#fbf6ea}
+  100%{transform:translateX(0) rotate(12deg) scale(.55);opacity:0;filter:blur(2px)}
+}
+/* ---------- 战斗特效层：纯 CSS 动画，pointer-events:none 不挡手牌 ---------- */
+.fx-layer,.fx-layer *{pointer-events:none}
+.fx-layer{position:absolute;inset:0;z-index:20;overflow:hidden}
+.fx-slash{
+  position:absolute;left:0;top:0;width:clamp(90px,32vw,220px);height:10px;border-radius:999px;
+  background:linear-gradient(90deg,rgba(212,164,74,0),rgba(255,244,205,.95) 55%,#fff 85%,rgba(212,164,74,0));
+  box-shadow:0 0 14px 3px rgba(212,164,74,.75);opacity:0;transform-origin:left center;
+}
+.fx-slash.run{animation:fxSlash .35s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes fxSlash{
+  0%{opacity:0;transform:translate(var(--sx),var(--sy)) scaleX(.2) rotate(var(--ang))}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(var(--ex),var(--ey)) scaleX(1.15) rotate(var(--ang))}
+}
+.fx-beam{
+  position:absolute;left:-10%;right:-10%;top:52%;height:0;opacity:0;
+  background:linear-gradient(180deg,rgba(212,164,74,0),rgba(255,240,192,.95) 35%,#fff 50%,rgba(198,58,43,.45) 65%,rgba(212,164,74,0));
+  box-shadow:0 0 36px 8px rgba(212,164,74,.6);
+}
+.fx-beam.run{animation:fxBeam .55s ease-out forwards}
+@keyframes fxBeam{
+  0%{opacity:0;height:4px;transform:translateY(-50%) scaleX(.2)}
+  30%{opacity:1;height:70px;transform:translateY(-50%) scaleX(1)}
+  100%{opacity:0;height:110px;transform:translateY(-50%) scaleX(1.05)}
+}
+.fx-flash{position:absolute;inset:0;opacity:0}
+.fx-flash.gold{background:radial-gradient(circle at 50% 55%,rgba(255,244,205,.9),rgba(212,164,74,.45) 55%,rgba(198,58,43,.25));animation:fxFlash .5s ease-out forwards}
+.fx-flash.red{box-shadow:inset 0 0 0 14px rgba(198,58,43,.65),inset 0 0 60px 18px rgba(198,58,43,.42);animation:fxFlash .45s ease-out forwards}
+@keyframes fxFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.fx-dmg span{
+  position:absolute;display:block;font-family:inherit;font-weight:700;
+  font-size:clamp(20px,5.5vmin,30px);color:var(--vermilion);
+  text-shadow:0 2px 4px rgba(251,246,234,.9);opacity:0;white-space:nowrap;
+  animation:fxFloat .6s ease-out forwards;
+}
+.fx-dmg span.gold{color:var(--gold);font-size:clamp(26px,7vmin,40px);text-shadow:0 0 10px rgba(212,164,74,.9),0 2px 4px rgba(35,66,79,.4)}
+@keyframes fxFloat{
+  0%{opacity:0;transform:translate(-50%,0) scale(.7)}
+  20%{opacity:1;transform:translate(-50%,-14px) scale(1.08)}
+  100%{opacity:0;transform:translate(-50%,-52px) scale(1)}
+}
+.fx-p{
+  position:absolute;width:var(--sz,7px);height:var(--sz,7px);border-radius:50%;
+  background:var(--ink);opacity:0;animation:fxBurst .55s ease-out forwards;
+}
+.fx-p.goldp{background:linear-gradient(135deg,#f7df9d,var(--gold));border-radius:2px;animation:fxGoldFall .6s ease-in forwards}
+/* 妖怪属性粒子：纸屑 / 水珠 / 碎石 */
+.fx-p.paperp{background:linear-gradient(135deg,#fbf6ea,#d9c39a);border-radius:1px;animation:fxGoldFall .55s ease-out forwards}
+.fx-p.waterp{background:linear-gradient(135deg,#9fdce4,#2f7690);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.fx-p.stonep{background:linear-gradient(135deg,#a6a398,#5f605b);border-radius:2px;transform:rotate(22deg)}
+@keyframes fxBurst{
+  0%{opacity:.95;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.25)}
+}
+@keyframes fxGoldFall{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6) rotate(140deg)}
+}
+/* 屏幕轻震 / 重震 */
+#game-screen.shake{animation:screenShake .25s ease-in-out}
+#game-screen.shake-hard{animation:screenShakeHard .35s ease-in-out}
+@keyframes screenShake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}
+  60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}
+}
+@keyframes screenShakeHard{
+  0%,100%{transform:translate(0,0)}
+  15%{transform:translate(-6px,3px)}35%{transform:translate(6px,-3px)}
+  55%{transform:translate(-4px,-2px)}75%{transform:translate(4px,2px)}
+}
+/* 书童：攻击前倾回位 / 受创红闪 */
+#scholar.attack{animation:scholarAttack .35s ease-out}
+#scholar.hurt{animation:scholarHurt .45s ease-out}
+@keyframes scholarAttack{
+  0%,100%{transform:translateX(0) rotate(0)}
+  35%{transform:translateX(14px) rotate(7deg)}
+}
+@keyframes scholarHurt{
+  0%,100%{transform:translateX(0);filter:none}
+  20%{transform:translateX(-8px);filter:drop-shadow(0 0 8px #c63a2b) brightness(1.35)}
+  50%{transform:translateX(4px);filter:drop-shadow(0 0 5px #c63a2b)}
+}
+/* 墨怪：受击后仰白闪 / 扑击 / 施法 / 消散 / Boss 后退（作用在 .figure，不打断 inkFloat） */
+.monster .figure.hit{animation:monHit .4s ease-out}
+.monster .figure.lunge{animation:monLunge .45s ease-in-out}
+.monster .figure.cast{animation:monCast .42s ease-out}
+.monster .figure.cast-shake{animation:monCastShake .45s ease-out}
+.monster .figure.boss-knock{animation:monBossKnock .45s ease-out}
+.monster .figure.defeated{animation:monDefeat .6s ease-in forwards}
+@keyframes monHit{
+  0%{filter:none;transform:translateX(0) rotate(0) scale(1)}
+  12%{filter:brightness(0) invert(1) drop-shadow(0 0 8px #fff);transform:translateX(9px) rotate(9deg) scale(1.06)}
+  32%{filter:none;transform:translateX(6px) rotate(-5deg)}
+  65%{transform:translateX(-3px) rotate(3deg)}
+  100%{transform:translateX(0) rotate(0) scale(1)}
+}
+@keyframes monLunge{
+  0%,100%{transform:translateX(0) scale(1)}
+  30%{transform:translateX(-72px) scale(1.08)}
+  55%{transform:translateX(-58px) scale(.98)}
+}
+@keyframes monCast{
+  0%,100%{transform:translateY(0) scale(1)}
+  40%{transform:translateY(-10px) scale(1.08);filter:drop-shadow(0 0 10px rgba(198,58,43,.5))}
+}
+@keyframes monCastShake{
+  0%,100%{transform:translate(0,0) scale(1);filter:none}
+  20%{transform:translate(-8px,-6px) scale(1.06);filter:drop-shadow(0 0 12px rgba(20,28,34,.85))}
+  40%{transform:translate(7px,-9px) scale(1.1);filter:drop-shadow(0 0 14px rgba(20,28,34,.9))}
+  65%{transform:translate(-5px,-4px) scale(1.04);filter:drop-shadow(0 0 8px rgba(20,28,34,.7))}
+}
+@keyframes monBossKnock{
+  0%,100%{transform:translateX(0) rotate(0)}
+  12%{transform:translateX(6px) rotate(-6deg)}
+  24%{transform:translateX(-5px) rotate(6deg)}
+  36%{transform:translateX(12px) rotate(-8deg)}
+  50%{transform:translateX(16px) rotate(8deg)}
+  70%{transform:translateX(8px) rotate(-3deg)}
+}
+@keyframes monDefeat{
+  0%{transform:scale(1) rotate(0);filter:blur(0);opacity:1}
+  40%{transform:scale(1.1) rotate(45deg);filter:blur(1px);opacity:.9}
+  100%{transform:scale(.1) rotate(200deg);filter:blur(8px);opacity:0}
+}
+/* 通关 / 失败结果层 */
+.result-overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(35,66,79,.55);padding:24px}
+.result-overlay[hidden]{display:none}
+.result-box{
+  width:min(90vw,440px);max-height:92dvh;overflow:auto;
+  background:var(--cream);border:3px solid var(--gold);border-radius:14px;
+  padding:22px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);
+}
+.result-title{font-size:clamp(22px,6.5vmin,34px);color:var(--vermilion);letter-spacing:.14em;margin-bottom:10px}
+.result-desc{font-size:clamp(13px,3.6vmin,16px);color:var(--ink);line-height:1.7;margin-bottom:14px}
+.result-box .btn{margin-top:10px}
+/* 文字复盘：纯墨色文字，不标红、不做答题特效 */
+.review-box{margin-top:14px;text-align:left;border-top:1px dashed rgba(47,95,115,.3);padding-top:10px}
+.review-box[hidden]{display:none}
+.review-title{font-size:clamp(12px,3.2vmin,15px);color:var(--indigo);font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+.review-list{list-style:none;max-height:26vh;overflow:auto;font-size:clamp(11px,2.9vmin,13px);color:var(--ink);line-height:1.6}
+.review-list li{padding:5px 2px;border-bottom:1px dashed rgba(47,95,115,.2)}
+.review-list li:last-child{border-bottom:none}
+/* 暂停二段确认 / 错题本与已录诗句弹层 */
+.pause-box{width:min(86vw,340px)}
+.study-overlay{z-index:40}
+.rank-overlay{z-index:44}
+.book-overlay{z-index:46}
+.library-overlay{z-index:46}
+.scroll-overlay{z-index:48}
+.help-overlay{z-index:60}
+/* 诗库展示：基础诗库 / 扩展诗卷两区，滚动不溢出 */
+.library-box{width:min(92vw,460px);max-height:90dvh;display:flex;flex-direction:column;padding:16px 16px 14px}
+.lib-summary{
+  margin:0 0 10px;padding:6px 10px;border-radius:8px;
+  background:rgba(212,164,74,.16);border:1px solid var(--gold);
+  color:#7a5324;font-weight:700;font-size:clamp(12px,3.2vmin,14px);
+}
+.lib-content{overflow:auto;max-height:56dvh;text-align:left;padding-right:2px}
+.lib-section{margin-bottom:12px}
+.lib-section:last-child{margin-bottom:0}
+.lib-section-title{
+  font-size:clamp(12px,3.2vmin,14px);color:var(--vermilion);font-weight:700;
+  letter-spacing:.06em;padding:4px 2px 6px;border-bottom:2px solid rgba(47,95,115,.25);
+  display:flex;justify-content:space-between;align-items:baseline;gap:6px;
+}
+.lib-section-title span{font-weight:400;color:#6a7d76;font-size:clamp(10px,2.6vmin,12px)}
+.lib-poem{
+  margin-top:6px;border:1px solid rgba(47,95,115,.28);border-radius:8px;
+  overflow:hidden;background:rgba(255,252,242,.6);
+}
+.lib-poem.has-record{border-color:rgba(212,164,74,.75)}
+.lib-poem-head{
+  width:100%;display:flex;align-items:center;gap:6px;padding:7px 9px;
+  border:0;background:transparent;color:var(--ink);font-family:inherit;
+  cursor:pointer;text-align:left;touch-action:manipulation;
+}
+.lib-poem-head:active{background:rgba(47,95,115,.06)}
+.lib-poem-name{
+  font-size:clamp(12px,3.2vmin,14px);font-weight:700;color:var(--indigo);
+  flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.lib-poem-author{font-size:clamp(10px,2.6vmin,11px);color:#7a8b84;flex:0 0 auto}
+.lib-poem-stat{
+  font-size:clamp(10px,2.6vmin,11px);padding:2px 6px;border-radius:999px;
+  background:#e5e0d3;color:#7a7f78;flex:0 0 auto;
+}
+.lib-poem.has-record .lib-poem-stat{background:rgba(212,164,74,.25);color:#8a5a1e;font-weight:700}
+.lib-poem-detail{padding:2px 9px 7px;border-top:1px dashed rgba(47,95,115,.2)}
+.lib-poem-detail[hidden]{display:none}
+.lib-line{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 2px;
+  font-size:clamp(11px,2.9vmin,13px);color:#939b94;
+  border-bottom:1px dotted rgba(47,95,115,.12);
+}
+.lib-line:last-child{border-bottom:none}
+.lib-line.recorded{color:var(--indigo);font-weight:700}
+.lib-line-tag{font-size:clamp(10px,2.5vmin,11px);color:#a3a9a2;flex:0 0 auto}
+.lib-line.recorded .lib-line-tag{color:#a57626}
+.study-box{width:min(90vw,420px)}
+.study-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(8px,1.6vh,12px);margin:12px 0 14px;
+}
+.study-grid .btn{padding:10px 6px}
+.study-grid .btn-cn{font-size:clamp(14px,3.8vmin,17px);letter-spacing:.08em}
+.study-grid .btn-sub{font-size:clamp(10px,2.6vmin,11px);line-height:1.4}
+.scroll-box{width:min(92vw,460px);max-height:90dvh;display:flex;flex-direction:column;padding:16px 16px 14px}
+.scroll-detail{
+  text-align:left;max-height:56dvh;overflow:auto;margin:8px 0 12px;
+  padding:10px 12px;background:rgba(255,252,242,.7);
+  border:1px dashed rgba(47,95,115,.35);border-radius:8px;
+  font-size:clamp(11px,3vmin,13px);color:var(--ink);line-height:1.6;
+}
+.scroll-detail p{margin:0 0 6px}
+.scroll-detail p:last-child{margin-bottom:0}
+.scroll-detail b{color:var(--indigo)}
+.vol-card{
+  border:1px solid rgba(47,95,115,.28);border-radius:8px;padding:8px 10px;margin-bottom:8px;
+  background:rgba(255,252,242,.8);
+}
+.vol-card:last-child{margin-bottom:0}
+.vol-card.unlocked{border-color:rgba(212,164,74,.75);background:rgba(251,246,234,.95)}
+.vol-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.vol-name{font-size:clamp(12px,3.2vmin,14px);font-weight:700;color:var(--indigo)}
+.vol-status{
+  font-size:clamp(10px,2.6vmin,11px);padding:2px 7px;border-radius:999px;flex:0 0 auto;
+  background:#e5e0d3;color:#7a7f78;
+}
+.vol-card.unlocked .vol-status{background:rgba(212,164,74,.25);color:#8a5a1e;font-weight:700}
+.vol-desc{margin:4px 0 5px;font-size:clamp(10px,2.7vmin,12px);color:#6a7d76}
+.vol-poems{margin:0 0 6px;font-size:clamp(10px,2.7vmin,12px);color:var(--ink);line-height:1.55}
+.vol-unlock-btn{
+  width:100%;border:1.5px solid #8a6a2f;border-radius:7px;padding:6px 8px;
+  background:rgba(251,246,234,.95);color:#6b5228;font-family:inherit;
+  font-size:clamp(11px,2.9vmin,13px);font-weight:700;cursor:pointer;touch-action:manipulation;
+}
+.vol-unlock-btn:disabled{opacity:.45;cursor:default}
+.vol-unlock-btn.confirming{
+  background:#f5dfae;border-color:var(--vermilion);color:#9d2b20;
+  animation:itemPulse .6s ease-in-out infinite alternate;
+}
+/* 诗库扩展卷分区 */
+.lib-vol{margin-top:8px}
+.lib-vol-title{
+  font-size:clamp(11px,2.9vmin,13px);color:var(--indigo);font-weight:700;
+  padding:4px 6px;background:rgba(47,95,115,.08);border-radius:6px;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+}
+.lib-vol-title .vol-status{font-size:clamp(9px,2.5vmin,11px)}
+.lib-vol-locked{
+  margin-top:6px;padding:10px 12px;border:1px dashed rgba(47,95,115,.28);
+  border-radius:8px;text-align:center;color:#8b958e;font-size:clamp(11px,2.9vmin,13px);
+  background:rgba(229,224,211,.45);
+}
+.scroll-unlock-note{
+  margin:0 0 10px;padding:8px 10px;border-radius:8px;
+  background:rgba(212,164,74,.18);border:1px solid var(--gold);
+  color:#8a5a1e;font-weight:700;font-size:clamp(12px,3.2vmin,14px);
+  animation:scrollNotePop .3s ease-out;
+}
+.scroll-unlock-note[hidden]{display:none}
+@keyframes scrollNotePop{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.study-box > .btn,.scroll-overlay .result-box > .btn{width:100%}
+.book-list{
+  list-style:none;text-align:left;max-height:52vh;overflow:auto;
+  font-size:clamp(11px,2.9vmin,14px);color:var(--ink);line-height:1.6;
+}
+.book-list li{padding:6px 2px;border-bottom:1px dashed rgba(47,95,115,.22)}
+.book-list li:last-child{border-bottom:none}
+.book-empty{text-align:center;color:#8a8f86;margin:12px 0 4px;border-bottom:none!important}
+
+/* ---------- 进阶玩法：墨团遮盖 / 暴击 / 提示 ---------- */
+/* 题型与墨妖技能提示（卷轴内小字） */
+.qtag{display:inline-block;font-size:clamp(10px,2.6vmin,12px);color:var(--indigo);opacity:.85;letter-spacing:.04em}
+.skill-tag{color:var(--vermilion);font-size:clamp(10px,2.6vmin,12px);margin-left:6px}
+/* 强记丹：标出一处干扰项（金框虚线，牌仍可点） */
+.card.card-hinted{
+  outline:2px dashed var(--gold);outline-offset:2px;
+  filter:drop-shadow(0 0 6px rgba(212,164,74,.55));opacity:.72;
+}
+/* 墨汁遮牌：被遮住的字牌显示墨团 */
+.card[data-veiled="1"],.card[data-veiled="ink"]{background:#e2d9c9;border-color:#8a7a63;box-shadow:0 4px 0 rgba(90,76,58,.25)}
+.card[data-veiled="stone"]{background:#c8c5ba;border-color:#6d6d66;box-shadow:0 4px 0 rgba(80,80,74,.35)}
+.card[data-veiled="stone"] .card-word{font-weight:900;color:#4e4f4a!important}
+.veiled-word{color:var(--ink)!important;opacity:.9}
+/* 水流遮字：手牌与卷轴短暂模糊，仍可点选 */
+.card.card-blurred .card-word{filter:blur(3px);opacity:.82}
+.scroll-paper.blurred #poem-line{filter:blur(2.2px)}
+.scroll-paper.ruffle{animation:scrollRuffle .45s ease-in-out}
+@keyframes scrollRuffle{
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(-1.2deg) translateX(2px)}
+  60%{transform:rotate(1deg) translateX(-2px)}
+}
+/* 墨迹遮盖缺字：深墨晕染，绝不用朱砂红色 */
+.ink-blob{
+  display:inline-block;color:var(--ink);opacity:.92;letter-spacing:0;
+  text-shadow:1px 1px 0 rgba(35,66,79,.35),-1px 0 2px rgba(35,66,79,.25);
+  transform:rotate(-6deg) scale(1.06);
+}
+
+/* ============ 电脑端宽屏适配（≥900px；手机版样式保持原样） ============ */
+@media (min-width:900px){
+  /* 容器自身水平居中；.screen 保持原 inset:0，绝不偏移、不裁切 */
+  body{background:radial-gradient(circle at 50% 18%,#fdf8ec 0%,#f3ead2 45%,#dce9dd 100%)}
+  #app{
+    width:min(100%,960px);margin:0 auto;
+    background:radial-gradient(circle at 50% 18%,#fdf8ec 0%,#f3ead2 45%,#dce9dd 100%);
+    box-shadow:0 10px 48px rgba(47,95,115,.16);
+  }
+  /* 主菜单：双列按钮 + 放宽内容区 */
+  .menu-inner{width:min(92%,760px);padding:18px 32px}
+  .title-seal{width:64px;height:64px;font-size:38px}
+  .game-title{font-size:52px}
+  .menu-buttons{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;margin-top:18px;
+  }
+  .menu-buttons #btn-study{grid-column:1 / -1}
+  .menu-buttons .btn{padding:12px 18px}
+  .menu-hint{margin-top:14px}
+  .btn-mute,.btn-help{top:14px;right:16px}
+  .btn-help{right:118px;width:36px;height:36px}
+
+  /* HUD：地点/进度/HP/连击/倒计时/等级/能量/笔墨/大招压成一行，道具行紧凑在下 */
+  .hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:7px 16px}
+  .hud .hud-row{margin:0;padding:0;border:0;gap:8px}
+  .hud-top,.hud-bottom,.hud-grow{display:contents}
+  #btn-back{order:1;padding:4px 9px}
+  .hud-top .hud-cell{order:2;flex-direction:row;align-items:baseline;gap:5px}
+  .hud-top .hud-cell + .hud-cell{order:3}
+  .hp-box{order:4;flex:1 1 130px;max-width:165px}
+  .hud-bottom .hud-cell.stat{order:5;flex-direction:row;align-items:baseline;gap:5px}
+  .hud-bottom .hud-cell.stat + .hud-cell.stat{order:6}
+  .hud-grow .grow-cell{order:7;flex:0 0 auto;width:100px}
+  .hud-grow .grow-cell.energy-cell{order:8;width:118px}
+  .hud-grow .grow-cell.brush-cell{order:9;width:auto}
+  #btn-ult{order:10}
+  #btn-mute-hud{order:21;margin-left:auto}
+  .hud-value{font-size:15px;max-width:none}
+  .hud-label,.grow-name{font-size:11px}
+  .mini-bar{width:56px;height:9px}
+  .hp-bar{height:13px}
+  .hud-items{
+    order:20;flex:1 1 auto;justify-content:flex-end;
+    margin-top:2px;padding-top:5px;border-top:1px dashed rgba(47,95,115,.22);
+  }
+  .hud-items .btn-item{flex:0 0 132px;padding:5px 8px;font-size:12px}
+  .item-balance{flex-direction:row;gap:4px;padding:6px 9px;font-size:11px}
+
+  /* 场景卷轴与角色适度放宽 */
+  .scroll-poem{width:min(74%,560px);top:9%}
+  .scroll-title{font-size:18px}
+  .scroll-placeholder{font-size:18px}
+  .scholar .figure{width:clamp(90px,11vw,122px)}
+  .monster .figure{width:clamp(120px,15vw,160px)}
+  .monster[data-monster="boss"] .figure{width:clamp(130px,16vw,180px)}
+
+  /* 手牌：横向排布、字牌加大，>6 张横向滑动 */
+  .hand-area{padding:12px 24px 10px}
+  .hand{
+    flex-wrap:nowrap;justify-content:center;gap:14px;
+    max-width:100%;overflow-x:auto;overflow-y:hidden;padding:6px 6px 4px;
+  }
+  .hand.scrollable{justify-content:flex-start}
+  .hand .card,.hand.scrollable .card{
+    flex:0 0 106px;min-width:106px;max-width:none;border-radius:10px;
+    box-shadow:0 5px 0 rgba(47,95,115,.25);
+  }
+  .card-word{font-size:34px}
+  .card.idea-card .card-word{font-size:14px}
+  .card-tag{font-size:11px}
+  .hand-hint{margin-top:8px;font-size:12px}
+
+  /* 弹窗适度放宽，桌面阅读更舒适 */
+  .result-box{max-width:560px}
+  .help-box,.study-box,.scroll-box,.library-box{width:min(92%,560px)}
+}
+@media (min-width:900px) and (hover:hover){
+  .card:not([data-veiled]):not(.card-hit):not(.card-miss):hover{
+    transform:translateY(-5px);border-color:var(--vermilion);
+    box-shadow:0 9px 0 rgba(47,95,115,.22),0 10px 18px rgba(198,58,43,.18);
+    background:#fffdf5;
+  }
+  .btn:not(:disabled):hover,.btn-item:not(:disabled):hover,
+  .btn-back:hover,.btn-mute:hover,.btn-help:hover,.btn-ult:not(:disabled):hover,
+  .vol-unlock-btn:not(:disabled):hover,.lib-poem-head:hover{
+    filter:brightness(1.04);transform:translateY(-1px);
+  }
+  .btn:disabled:hover,.btn-item:disabled:hover,.vol-unlock-btn:disabled:hover{
+    filter:none;transform:none;
+  }
+}
+
+/* ---------- 手机竖屏微调 ---------- */
+@media (max-width:480px){
+  .hud{padding:6px 10px}
+  .scroll-poem{top:8%}
+  .card{border-radius:6px}
+}
+</style>
+<body>
+<div id="app">
+
+  <!-- ============ 主菜单 ============ -->
+  <section id="menu-screen" class="screen active">
+    <button id="btn-help" class="btn-help" type="button" aria-label="玩法说明">?</button>
+    <button id="btn-mute-menu" class="btn-mute" type="button" aria-pressed="false">音效 · 开</button>
+    <div class="menu-scenery" aria-hidden="true">
+      <div class="menu-sun"></div>
+      <div class="menu-hill back"></div>
+      <div class="menu-hill front"></div>
+    </div>
+    <div class="menu-inner">
+      <div class="title-seal">诗</div>
+      <h1 class="game-title">诗词魔法对决</h1>
+      <p class="game-subtitle">书生进京赶考 · 以正字破墨怪</p>
+      <p id="menu-status" class="menu-status">Lv.1 · 笔墨 0 · 诗句 0 · 里程 0</p>
+      <div class="menu-buttons">
+        <button id="btn-level" class="btn btn-primary" type="button">
+          <span class="btn-cn">第一章 · 古道赶考</span>
+          <span class="btn-sub">荒村驿站 → 考场Boss</span>
+        </button>
+        <button id="btn-level2" class="btn btn-secondary" type="button" disabled>
+          <span class="btn-cn">第二章 · 长安秋试</span>
+          <span id="btn-level2-sub" class="btn-sub">通关第一章后解锁</span>
+        </button>
+        <button id="btn-level3" class="btn btn-secondary" type="button" disabled>
+          <span class="btn-cn">第三章 · 敬请期待</span>
+          <span class="btn-sub">尚未开放</span>
+        </button>
+        <button id="btn-endless" class="btn btn-secondary" type="button">
+          <span class="btn-cn">无尽模式</span>
+          <span class="btn-sub">一直赶路 · 挑战最高里程</span>
+        </button>
+        <button id="btn-study" class="btn btn-study-entry" type="button">
+          <span class="btn-cn">书 斋</span>
+          <span class="btn-sub">错题本 · 已录诗句 · 赶考榜 · 扩展诗卷</span>
+        </button>
+      </div>
+      <p class="menu-hint">补字 · 辨错 · 意境三题轮换　|　蓄能「诗成」破法重创</p>
+    </div>
+  </section>
+
+  <!-- ============ 关卡界面 ============ -->
+  <section id="game-screen" class="screen">
+
+    <!-- 顶部 HUD -->
+    <header class="hud">
+      <div class="hud-row hud-top">
+        <button id="btn-back" class="btn-back" type="button" aria-label="返回主菜单">‹ 返回</button>
+        <div class="hud-cell">
+          <span class="hud-label">地点</span>
+          <span id="hud-location" class="hud-value">—</span>
+        </div>
+        <div class="hud-cell">
+          <span class="hud-label">进度</span>
+          <span id="hud-progress" class="hud-value">—</span>
+        </div>
+        <button id="btn-mute-hud" class="btn-mute" type="button" aria-pressed="false">音效 · 开</button>
+      </div>
+      <div class="hud-row hud-bottom">
+        <div class="hp-box">
+          <span class="hud-label">HP</span>
+          <div class="hp-bar"><div id="hp-fill" class="hp-fill"></div></div>
+          <span id="hp-text" class="hp-text">100</span>
+        </div>
+        <div class="hud-cell stat">
+          <span class="hud-label">连击</span>
+          <span id="hud-combo" class="hud-value combo">0</span>
+        </div>
+        <div class="hud-cell stat">
+          <span class="hud-label">倒计时</span>
+          <span id="hud-timer" class="hud-value timer">10</span>
+        </div>
+      </div>
+      <div class="hud-row hud-grow">
+        <div class="grow-cell">
+          <span class="grow-name">Lv.<span id="hud-level">1</span></span>
+          <div class="mini-bar"><div id="exp-fill" class="mini-fill exp-fill"></div></div>
+        </div>
+        <div class="grow-cell energy-cell">
+          <span class="grow-name">诗成</span>
+          <div class="mini-bar"><div id="energy-fill" class="mini-fill energy-fill"></div></div>
+        </div>
+        <div class="grow-cell brush-cell">
+          <span class="grow-name">笔墨</span>
+          <span id="hud-brush" class="hud-value brush">0</span>
+        </div>
+        <button id="btn-ult" class="btn-ult" type="button" disabled>诗成</button>
+      </div>
+      <div class="hud-row hud-items">
+        <span class="item-balance">笔墨<b id="item-brush">0</b></span>
+        <button id="btn-item-tea" class="btn-item" type="button" disabled>
+          <span>静心茶</span><span class="item-cost">10笔墨·回血</span>
+        </button>
+        <button id="btn-item-talisman" class="btn-item" type="button" disabled>
+          <span>破墨符</span><span class="item-cost">15笔墨·破法</span>
+        </button>
+        <button id="btn-item-dan" class="btn-item" type="button" disabled>
+          <span>强记丹</span><span class="item-cost">8笔墨·辨扰</span>
+        </button>
+      </div>
+    </header>
+    <main class="scene">
+      <div class="layer sky" aria-hidden="true"></div>
+
+      <!-- 远山：慢 -->
+      <div class="layer parallax mountains" aria-hidden="true">
+        <svg class="tile" viewBox="0 0 800 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 320 L0 180 L90 120 L170 175 L280 90 L390 170 L500 110 L610 175 L720 100 L800 160 L800 320 Z" fill="#8fb8a6" opacity="0.7"/>
+          <path d="M0 320 L0 235 L110 190 L220 240 L340 175 L470 235 L590 185 L710 240 L800 205 L800 320 Z" fill="#5e9389" opacity="0.88"/>
+        </svg>
+        <svg class="tile" viewBox="0 0 800 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 320 L0 180 L90 120 L170 175 L280 90 L390 170 L500 110 L610 175 L720 100 L800 160 L800 320 Z" fill="#8fb8a6" opacity="0.7"/>
+          <path d="M0 320 L0 235 L110 190 L220 240 L340 175 L470 235 L590 185 L710 240 L800 205 L800 320 Z" fill="#5e9389" opacity="0.88"/>
+        </svg>
+      </div>
+
+      <!-- 中景：树 / 驿站，中速 -->
+      <div class="layer parallax midground" aria-hidden="true">
+        <svg class="tile" viewBox="0 0 800 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#2f5f73" opacity="0.82">
+            <path d="M105 150 L165 108 L225 150 Z"/>
+            <rect x="120" y="150" width="90" height="90"/>
+            <rect x="150" y="188" width="30" height="52" fill="#fbf6ea" opacity="0.55"/>
+          </g>
+          <g fill="#3a6b60">
+            <rect x="360" y="176" width="12" height="66"/>
+            <circle cx="366" cy="162" r="42"/>
+            <circle cx="340" cy="182" r="30"/>
+            <circle cx="392" cy="182" r="30"/>
+          </g>
+          <g fill="#33625a">
+            <rect x="620" y="184" width="10" height="58"/>
+            <circle cx="625" cy="172" r="34"/>
+            <circle cx="604" cy="190" r="24"/>
+            <circle cx="646" cy="190" r="24"/>
+          </g>
+        </svg>
+        <svg class="tile" viewBox="0 0 800 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#2f5f73" opacity="0.82">
+            <path d="M105 150 L165 108 L225 150 Z"/>
+            <rect x="120" y="150" width="90" height="90"/>
+            <rect x="150" y="188" width="30" height="52" fill="#fbf6ea" opacity="0.55"/>
+          </g>
+          <g fill="#3a6b60">
+            <rect x="360" y="176" width="12" height="66"/>
+            <circle cx="366" cy="162" r="42"/>
+            <circle cx="340" cy="182" r="30"/>
+            <circle cx="392" cy="182" r="30"/>
+          </g>
+          <g fill="#33625a">
+            <rect x="620" y="184" width="10" height="58"/>
+            <circle cx="625" cy="172" r="34"/>
+            <circle cx="604" cy="190" r="24"/>
+            <circle cx="646" cy="190" r="24"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 前景：路面，快 -->
+      <div class="layer parallax ground" aria-hidden="true">
+        <svg class="tile" viewBox="0 0 800 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="800" height="160" fill="#cbbb90"/>
+          <rect x="0" y="0" width="800" height="34" fill="#b3a173"/>
+          <g fill="#a2905f" opacity="0.55">
+            <ellipse cx="80" cy="92" rx="22" ry="8"/>
+            <ellipse cx="220" cy="122" rx="18" ry="7"/>
+            <ellipse cx="380" cy="80" rx="26" ry="9"/>
+            <ellipse cx="540" cy="116" rx="20" ry="7"/>
+            <ellipse cx="700" cy="92" rx="24" ry="8"/>
+          </g>
+        </svg>
+        <svg class="tile" viewBox="0 0 800 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="800" height="160" fill="#cbbb90"/>
+          <rect x="0" y="0" width="800" height="34" fill="#b3a173"/>
+          <g fill="#a2905f" opacity="0.55">
+            <ellipse cx="80" cy="92" rx="22" ry="8"/>
+            <ellipse cx="220" cy="122" rx="18" ry="7"/>
+            <ellipse cx="380" cy="80" rx="26" ry="9"/>
+            <ellipse cx="540" cy="116" rx="20" ry="7"/>
+            <ellipse cx="700" cy="92" rx="24" ry="8"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 诗句卷轴占位 -->
+      <div class="scroll-poem">
+        <span class="scroll-rod" aria-hidden="true"></span>
+        <div class="scroll-paper">
+          <p class="scroll-title">诗 句 卷 轴</p>
+          <p id="poem-line" class="scroll-placeholder">【 请 出 句 】</p>
+          <p id="monster-hp-line" class="monster-hp-line">墨怪 HP 100 / 100</p>
+        </div>
+        <span class="scroll-rod" aria-hidden="true"></span>
+      </div>
+
+      <!-- 角色剪影：无五官 + 书法印章兜底；墨怪在前、书童在后，书童层级更高不被遮挡 -->
+      <div class="actors" aria-hidden="true">
+        <div id="monster" class="actor monster mons" data-monster="ink">
+          <svg class="figure" viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg">
+            <!-- 飘散墨点：无触手 -->
+            <g class="ink-dots" fill="currentColor">
+              <circle class="ink-dot" cx="28" cy="44" r="5"/>
+              <circle class="ink-dot" cx="150" cy="42" r="6"/>
+              <circle class="ink-dot" cx="160" cy="104" r="4"/>
+              <circle class="ink-dot" cx="26" cy="106" r="5"/>
+              <circle class="ink-dot" cx="72" cy="24" r="4"/>
+              <circle class="ink-dot" cx="126" cy="128" r="4"/>
+              <circle class="ink-dot" cx="46" cy="130" r="3"/>
+              <circle class="ink-dot" cx="164" cy="72" r="3"/>
+            </g>
+            <!-- 不规则墨团本体 -->
+            <g fill="currentColor">
+              <path d="M58 46 Q70 22 96 30 Q112 20 128 34 Q148 30 142 56 Q158 70 140 86 Q148 108 122 112 Q104 126 84 114 Q58 120 50 98 Q34 80 52 64 Q44 54 58 46 Z"/>
+            </g>
+            <ellipse cx="82" cy="72" rx="7" ry="5" fill="#c63a2b"/>
+            <ellipse cx="110" cy="72" rx="7" ry="5" fill="#c63a2b"/>
+          </svg>
+        </div>
+
+        <div id="scholar" class="actor scholar">
+          <svg class="figure" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+            <g fill="currentColor">
+              <!-- 双腿与衣摆交替摆动，模拟持续赶路；无五官剪影 -->
+              <rect class="leg leg-l" x="38" y="113" width="8" height="26" rx="2"/>
+              <rect class="leg leg-r" x="54" y="113" width="8" height="26" rx="2"/>
+              <path class="robe" d="M38 61 L62 61 L70 113 L30 113 Z"/>
+              <rect class="bookbox" x="17" y="63" width="22" height="30" rx="3"/>
+              <path d="M20 42 Q50 18 80 42 L86 47 Q50 40 14 47 Z"/>
+              <path d="M42 21 Q50 9 58 21 L54 40 L46 40 Z"/>
+              <circle cx="50" cy="53" r="9"/>
+              <g class="brush-hand">
+                <path d="M61 67 L74 85 L70 89 L57 73 Z"/>
+                <path d="M72 83 L80 60" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <path d="M80 60 L84 49" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </main>
+    <footer class="hand-area">
+      <div class="hand" id="hand-container">
+        <div class="card"><span class="card-word">诗</span><span class="card-tag">字牌 01</span></div>
+        <div class="card"><span class="card-word">词</span><span class="card-tag">字牌 02</span></div>
+        <div class="card"><span class="card-word">魔</span><span class="card-tag">字牌 03</span></div>
+        <div class="card"><span class="card-word">法</span><span class="card-tag">字牌 04</span></div>
+      </div>
+      <div id="skill-notice" class="skill-notice" hidden></div>
+      <p id="hand-hint" class="hand-hint">补字题填墨团正字 · 辨错题无误选√、有误选正字</p>
+    </footer>
+
+    <!-- 通关 / 失败 结果层（默认隐藏） -->
+    <div id="result-overlay" class="result-overlay" hidden>
+      <div class="result-box">
+        <div id="result-title" class="result-title">第一章通关</div>
+        <p id="result-desc" class="result-desc"></p>
+        <div id="review-box" class="review-box" hidden>
+          <p class="review-title">错题复盘 · 最近 10 条</p>
+          <ul id="review-list" class="review-list"></ul>
+        </div>
+        <button id="btn-next-chapter" class="btn btn-primary" type="button" hidden>
+          <span class="btn-cn">进入第二章</span>
+        </button>
+        <button id="btn-result-endless" class="btn btn-primary" type="button" hidden>
+          <span class="btn-cn">进入无尽</span>
+        </button>
+        <button id="btn-revive" class="btn btn-primary" type="button" hidden>
+          <span class="btn-cn">以笔墨复活</span>
+          <span id="btn-revive-sub" class="btn-sub">消耗 20 笔墨</span>
+        </button>
+        <button id="btn-restart" class="btn btn-primary" type="button">
+          <span class="btn-cn">重新开始</span>
+        </button>
+        <button id="btn-result-menu" class="btn btn-secondary" type="button">
+          <span class="btn-cn">返回主菜单</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 对局内返回：二段确认暂停面板 -->
+    <div id="pause-overlay" class="result-overlay" hidden>
+      <div class="result-box pause-box">
+        <div class="result-title">暂歇片刻</div>
+        <p class="result-desc">倒计时与回合已暂停，可继续赶考或查看错题。</p>
+        <button id="btn-pause-resume" class="btn btn-primary" type="button"><span class="btn-cn">继续</span></button>
+        <button id="btn-pause-review" class="btn btn-secondary" type="button"><span class="btn-cn">查看错题</span></button>
+        <button id="btn-pause-menu" class="btn btn-secondary" type="button"><span class="btn-cn">返回主菜单</span></button>
+      </div>
+    </div>
+
+    <!-- ============ 战斗特效层：pointer-events:none，不挡手牌点击 ============ -->
+    <div id="fx-layer" class="fx-layer" aria-hidden="true">
+      <div id="fx-slash" class="fx-slash"></div>
+      <div id="fx-beam" class="fx-beam"></div>
+      <div id="fx-flash" class="fx-flash"></div>
+      <div id="fx-dmg" class="fx-dmg"></div>
+      <div id="fx-particles" class="fx-particles"></div>
+    </div>
+
+  </section>
+
+  <!-- ============ 本地排行榜（默认隐藏） ============ -->
+  <div id="rank-overlay" class="result-overlay" hidden>
+    <div class="result-box">
+      <div class="result-title">赶考榜</div>
+      <p class="result-desc">无尽模式本地前 10 名 · 按里程与连击排序</p>
+      <ol id="rank-list" class="rank-list"></ol>
+      <button id="btn-rank-close" class="btn btn-secondary" type="button">
+        <span class="btn-cn">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ 错题本 / 已录诗句（默认隐藏） ============ -->
+  <div id="book-overlay" class="result-overlay book-overlay" hidden>
+    <div class="result-box">
+      <div id="book-title" class="result-title">错题本</div>
+      <p id="book-desc" class="result-desc"></p>
+      <ul id="book-list" class="book-list"></ul>
+      <button id="btn-book-close" class="btn btn-secondary" type="button">
+        <span class="btn-cn">返回</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ 诗库展示：基础诗库 / 扩展诗卷（默认隐藏） ============ -->
+  <div id="library-overlay" class="result-overlay library-overlay" hidden>
+    <div class="result-box library-box" role="dialog" aria-label="诗库">
+      <div class="result-title">诗 库</div>
+      <p id="lib-summary" class="lib-summary">已录 0 / 总数 0</p>
+      <div id="lib-content" class="lib-content">
+        <div class="lib-section">
+          <div class="lib-section-title">【基础诗库】<span id="lib-base-stat"></span></div>
+          <div id="lib-base"></div>
+        </div>
+        <div class="lib-section" id="lib-extra-section">
+          <div class="lib-section-title">【扩展诗卷】<span id="lib-extra-stat"></span></div>
+          <div id="lib-extra"></div>
+        </div>
+      </div>
+      <button id="btn-lib-close" class="btn btn-secondary" type="button">
+        <span class="btn-cn">返回书斋</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ 书斋：主菜单二级面板（默认隐藏） ============ -->
+  <div id="study-overlay" class="result-overlay study-overlay" hidden>
+    <div class="result-box study-box" role="dialog" aria-label="书斋">
+      <div class="result-title">书 斋</div>
+      <p class="result-desc">卷册、错题与赶考记录</p>
+      <div class="study-grid">
+        <button id="btn-study-mistakes" class="btn btn-secondary" type="button">
+          <span class="btn-cn">错题本</span>
+          <span id="btn-study-mistakes-sub" class="btn-sub">最近一局错题</span>
+        </button>
+        <button id="btn-study-poems" class="btn btn-secondary" type="button">
+          <span class="btn-cn">诗库 · 已录</span>
+          <span id="btn-study-poems-sub" class="btn-sub">已录 0 句 · 基础 46 首</span>
+        </button>
+        <button id="btn-study-ranking" class="btn btn-secondary" type="button">
+          <span class="btn-cn">赶考榜</span>
+          <span class="btn-sub">无尽里程前 10 名</span>
+        </button>
+        <button id="btn-study-scrolls" class="btn btn-secondary" type="button">
+          <span class="btn-cn">扩展诗卷</span>
+          <span id="btn-study-scrolls-sub" class="btn-sub">30 笔墨可解锁</span>
+        </button>
+      </div>
+      <button id="btn-study-close" class="btn btn-primary" type="button">
+        <span class="btn-cn">返回主菜单</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ 扩展诗卷详情 / 分卷解锁（默认隐藏） ============ -->
+  <div id="scroll-overlay" class="result-overlay scroll-overlay" hidden>
+    <div class="result-box scroll-box" role="dialog" aria-label="扩展诗卷">
+      <div id="scroll-title" class="result-title">扩展诗卷</div>
+      <p id="scroll-desc" class="result-desc"></p>
+      <div id="scroll-unlock-note" class="scroll-unlock-note" hidden></div>
+      <div id="scroll-detail" class="scroll-detail"></div>
+      <button id="btn-scroll-close" class="btn btn-secondary" type="button">
+        <span class="btn-cn">返回书斋</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ 玩法说明卷轴（默认隐藏） ============ -->
+  <div id="help-overlay" class="result-overlay help-overlay" hidden>
+    <div class="help-box" role="dialog" aria-label="玩法说明">
+      <div class="help-title">赶考玩法</div>
+      <ul class="help-list">
+        <li><b>三题型</b>：补字（点墨团处正字）、辨错（无误选 √，有误选正字）、意境（依画面描述选对应原句）。</li>
+        <li><b>妖怪技能</b>：小墨妖「墨染手牌」遮牌；破卷妖「颠倒语序」乱字序；水墨妖「水流遮字」模糊卷轴与手牌；山石妖「落石封字」封住 1~2 张牌；大墨魔「墨海翻卷」遮牌＋颠倒。技能 2.5 秒自然消散，「诗成」可立即破去。</li>
+        <li><b>连击暴击</b>：连击达 8 触发暴击，伤害翻倍并飘金色数字；答错或超时连击清零。</li>
+        <li><b>诗成大招</b>：命中慢慢蓄满能量才可点「诗成」，破去墨怪施法并恢复手牌；普通墨怪受 60% 最大生命重创，Boss 固定 60 伤害。</li>
+        <li><b>笔墨用途</b>：战斗中「静心茶」10 回血 25、「破墨符」15 破除当前妖怪技能与遮牌、「强记丹」8 标出一处干扰项（各每局限 2 次，二次点击确认）；失败复活 20；书斋「扩展诗卷」分三卷以 30 / 50 / 70 笔墨逐卷解锁（每卷 4 首名句与配套意境题，永久生效并并入章节与无尽诗池）。第一章通关 +20、第二章通关 +48 笔墨。</li>
+        <li><b>无尽规则</b>：每 5 程奖 10 / 12 / 15 笔墨、技能强度递增；最高里程与连击记入书斋「赶考榜」前 10 名。</li>
+        <li><b>等级成长</b>：等级仅提升血量容错（每级最多 +2，上限 140），不直接加伤害；难度由章节、节点与无尽里程决定。</li>
+        <li><b>书斋</b>：主菜单「书斋」集中收录错题本、已录诗句、赶考榜与扩展诗卷；对局内点「返回」可暂停查看本局错题。</li>
+        <li><b>电脑端快捷键</b>：数字键 1~9 直接打对应手牌（与鼠标同判定，遮牌/锁定/弹窗时无效），Q 释放「诗成」大招（能量满且未锁定时），Enter 确认弹窗主按钮，Esc 关闭弹窗或对局内打开返回确认，M 切换静音。</li>
+      </ul>
+      <button id="btn-help-close" class="btn btn-secondary" type="button">
+        <span class="btn-cn">收卷</span>
+      </button>
+    </div>
+  </div>
+</div>
+</body>
+<script>
+/* ============================================================
+   诗词魔法对决 · 核心战斗循环
+   在骨架基础上实现：节点推进 / 诗句错字 / 手牌判定 / 倒计时 / 胜负
+   ============================================================ */
+'use strict';
+
+/* ---------- 章节数据结构 ----------
+   tier1 = 小学高年级至初中名句，tier2 = 高中/大学常见名句 */
+var CHAPTERS = [
+  {
+    id:1, name:'第一章 · 古道赶考',
+    nodes:['荒村驿站','破庙','古渡口','山道','考场·Boss'],
+    poolTiers:[1], timeLimit:8, advancedTime:6,
+    skillChance:0.25, advancedSkillChance:0.45,
+    nodeHP:[100,110,120,130,200],
+    normalHP:100, bossHP:200, brushReward:20
+  },
+  {
+    id:2, name:'第二章 · 长安秋试', clearTitle:'第二章通关',
+    nodes:['长安城郊','曲江池畔','慈恩寺塔','翰林院','殿试·Boss'],
+    poolTiers:[2], mixTier1Titles:['望岳','春望','使至塞上','水调歌头','过零丁洋'],
+    timeLimit:7, advancedTime:5,
+    skillChance:0.4, advancedSkillChance:0.6,
+    nodeHP:[120,135,150,165,260],
+    normalHP:120, bossHP:260, brushReward:48
+  }
+];
+var LEVEL_NODES = CHAPTERS[0].nodes;
+/* 等级成长封顶：等级只提供有限容错，难度由章节 / 节点 / 无尽里程主导 */
+var MAX_HP_PER_LEVEL = 2;
+var MAX_HP_CAP = 140;
+
+/* ---------- 妖怪差异化：五种 SVG 墨团变体（无外部立绘，保持剪影风格） ---------- */
+var MONSTERS = {
+  ink:{
+    name:'小墨妖',
+    svg:'<g class="ink-dots" fill="currentColor">' +
+      '<circle class="ink-dot" cx="28" cy="44" r="5"/><circle class="ink-dot" cx="150" cy="42" r="6"/>' +
+      '<circle class="ink-dot" cx="160" cy="104" r="4"/><circle class="ink-dot" cx="26" cy="106" r="5"/>' +
+      '<circle class="ink-dot" cx="72" cy="24" r="4"/><circle class="ink-dot" cx="126" cy="128" r="4"/>' +
+      '<circle class="ink-dot" cx="46" cy="130" r="3"/><circle class="ink-dot" cx="164" cy="72" r="3"/>' +
+      '</g>' +
+      '<g fill="currentColor"><path d="M58 46 Q70 22 96 30 Q112 20 128 34 Q148 30 142 56 Q158 70 140 86 Q148 108 122 112 Q104 126 84 114 Q58 120 50 98 Q34 80 52 64 Q44 54 58 46 Z"/></g>' +
+      '<ellipse cx="82" cy="72" rx="7" ry="5" fill="#c63a2b"/><ellipse cx="110" cy="72" rx="7" ry="5" fill="#c63a2b"/>'
+  },
+  scroll:{
+    name:'破卷妖',
+    svg:'<g class="ink-dots">' +
+      '<g transform="translate(32,48) rotate(-20)"><rect class="ink-dot" x="-6" y="-8" width="12" height="16" rx="1" fill="#fbf6ea" stroke="currentColor" stroke-width="2"/></g>' +
+      '<g transform="translate(152,52) rotate(18)"><rect class="ink-dot" x="-5" y="-7" width="10" height="14" rx="1" fill="#fbf6ea" stroke="currentColor" stroke-width="2"/></g>' +
+      '<g transform="translate(38,116) rotate(24)"><rect class="ink-dot" x="-5" y="-6" width="10" height="12" rx="1" fill="#fbf6ea" stroke="currentColor" stroke-width="2"/></g>' +
+      '<g transform="translate(150,120) rotate(-16)"><rect class="ink-dot" x="-6" y="-7" width="12" height="14" rx="1" fill="#fbf6ea" stroke="currentColor" stroke-width="2"/></g>' +
+      '</g>' +
+      '<g fill="currentColor"><path d="M50 52 Q66 32 94 38 Q116 28 136 46 Q150 62 142 86 Q148 106 122 114 Q98 126 74 112 Q48 114 42 90 Q36 70 50 52 Z"/></g>' +
+      '<path d="M56 68 L82 64 L86 108 L62 112 L58 100 L63 92 L55 84 Z" fill="#fbf6ea" stroke="currentColor" stroke-width="2"/>' +
+      '<path d="M96 64 L126 68 L122 110 L99 106 L102 96 L95 88 Z" fill="#fbf6ea" stroke="currentColor" stroke-width="2"/>' +
+      '<g stroke="currentColor" stroke-width="1.5" opacity=".55" stroke-linecap="round">' +
+      '<path d="M62 77 L80 74 M63 85 L78 83 M64 94 L80 92"/>' +
+      '<path d="M102 76 L120 78 M102 85 L118 87 M103 94 L116 96"/>' +
+      '</g>' +
+      '<ellipse cx="80" cy="54" rx="6" ry="4" fill="#c63a2b"/><ellipse cx="110" cy="54" rx="6" ry="4" fill="#c63a2b"/>'
+  },
+  water:{
+    name:'水墨妖',
+    svg:'<g class="ink-dots" fill="currentColor">' +
+      '<g transform="translate(32,44)"><path class="ink-dot" d="M0 -7 Q5 0 0 6 Q-5 0 0 -7 Z"/></g>' +
+      '<g transform="translate(150,40)"><path class="ink-dot" d="M0 -6 Q4 0 0 5 Q-4 0 0 -6 Z"/></g>' +
+      '<g transform="translate(160,96)"><path class="ink-dot" d="M0 -5 Q4 0 0 4 Q-4 0 0 -5 Z"/></g>' +
+      '<g transform="translate(24,102)"><path class="ink-dot" d="M0 -5 Q4 0 0 4 Q-4 0 0 -5 Z"/></g>' +
+      '</g>' +
+      '<ellipse cx="90" cy="130" rx="54" ry="8" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"/>' +
+      '<ellipse cx="90" cy="129" rx="32" ry="4.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55"/>' +
+      '<g fill="currentColor">' +
+      '<path d="M58 44 Q72 22 98 28 Q116 20 132 36 Q150 40 142 62 Q156 76 138 90 Q146 108 120 112 Q102 124 82 112 Q56 118 48 96 Q34 78 52 62 Q44 52 58 44 Z"/>' +
+      '<path d="M62 106 Q56 118 62 126 Q68 118 62 106 Z"/>' +
+      '<path d="M120 106 Q114 118 120 126 Q126 118 120 106 Z"/>' +
+      '</g>' +
+      '<ellipse cx="80" cy="70" rx="7" ry="5" fill="#c63a2b"/><ellipse cx="110" cy="70" rx="7" ry="5" fill="#c63a2b"/>'
+  },
+  stone:{
+    name:'山石妖',
+    svg:'<g class="ink-dots" fill="currentColor">' +
+      '<g transform="translate(28,46)"><polygon class="ink-dot" points="0,-6 5,4 -5,4"/></g>' +
+      '<g transform="translate(154,40)"><polygon class="ink-dot" points="0,-5 4,4 -4,4"/></g>' +
+      '<g transform="translate(162,104)"><polygon class="ink-dot" points="0,-5 5,4 -4,4"/></g>' +
+      '<g transform="translate(26,108)"><polygon class="ink-dot" points="0,-4 4,3 -4,3"/></g>' +
+      '<g transform="translate(92,18)"><polygon class="ink-dot" points="0,-4 4,3 -4,3"/></g>' +
+      '</g>' +
+      '<polygon points="52,54 78,28 118,34 146,62 138,104 104,120 62,108 42,82" fill="currentColor"/>' +
+      '<polygon points="74,42 96,22 128,40 114,52 88,48" fill="currentColor" opacity=".85"/>' +
+      '<path d="M78 30 L86 58 L68 78 M118 36 L108 62 L128 82 M86 58 L104 88 L98 114" stroke="#fbf6ea" stroke-width="2" fill="none" opacity=".35"/>' +
+      '<ellipse cx="72" cy="70" rx="5" ry="4" fill="#c63a2b"/>' +
+      '<ellipse cx="98" cy="64" rx="5.5" ry="4" fill="#c63a2b"/>' +
+      '<ellipse cx="122" cy="72" rx="5" ry="4" fill="#c63a2b"/>'
+  },
+  boss:{
+    name:'大墨魔',
+    svg:'<g class="ink-dots" fill="currentColor">' +
+      '<circle class="ink-dot" cx="22" cy="40" r="6"/><circle class="ink-dot" cx="158" cy="36" r="7"/>' +
+      '<circle class="ink-dot" cx="168" cy="98" r="5"/><circle class="ink-dot" cx="18" cy="104" r="6"/>' +
+      '<circle class="ink-dot" cx="62" cy="18" r="5"/><circle class="ink-dot" cx="126" cy="20" r="6"/>' +
+      '<circle class="ink-dot" cx="46" cy="134" r="5"/><circle class="ink-dot" cx="138" cy="132" r="5"/>' +
+      '<circle class="ink-dot" cx="8" cy="72" r="4"/><circle class="ink-dot" cx="174" cy="68" r="4"/>' +
+      '</g>' +
+      '<g fill="currentColor">' +
+      '<path d="M44 50 Q58 18 92 24 Q116 12 140 30 Q162 34 154 62 Q170 80 152 98 Q158 122 128 124 Q104 138 80 122 Q48 128 38 102 Q20 82 38 62 Q30 52 44 50 Z"/>' +
+      '</g>' +
+      '<ellipse cx="54" cy="58" rx="4.5" ry="3.5" fill="#c63a2b"/>' +
+      '<ellipse cx="128" cy="58" rx="4.5" ry="3.5" fill="#c63a2b"/>' +
+      '<ellipse cx="74" cy="72" rx="9" ry="6" fill="#c63a2b"/>' +
+      '<ellipse cx="110" cy="72" rx="9" ry="6" fill="#c63a2b"/>' +
+      '<ellipse cx="92" cy="96" rx="5.5" ry="4" fill="#c63a2b"/>'
+  }
+};
+var NODE_MONSTER = {
+  '荒村驿站':'ink','破庙':'scroll','古渡口':'water','山道':'stone','考场·Boss':'boss',
+  '长安城郊':'ink','曲江池畔':'water','慈恩寺塔':'scroll','翰林院':'stone','殿试·Boss':'boss'
+};
+/* 妖怪专属技能：外形、技能名、粒子色调与提示一一对应 */
+var MONSTER_SKILLS = {
+  ink:   { id:'veil',    name:'墨染手牌', tone:'ink'   },
+  scroll:{ id:'reverse', name:'颠倒语序', tone:'scroll'},
+  water: { id:'blur',    name:'水流遮字', tone:'water' },
+  stone: { id:'seal',    name:'落石封字', tone:'stone' },
+  boss:  { id:'mix',     name:'墨海翻卷', tone:'boss'  }
+};
+
+/* ---------- 扩展诗卷：分三卷以 30 / 50 / 70 笔墨逐卷永久解锁 ---------- */
+var EXTRA_POEMS = [
+  { tier:1, title:'泊船瓜洲', author:'王安石', lines:['京口瓜洲一水间','钟山只隔数重山','春风又绿江南岸','明月何时照我还'] },
+  { tier:1, title:'题西林壁', author:'苏轼',   lines:['横看成岭侧成峰','远近高低各不同','不识庐山真面目','只缘身在此山中'] },
+  { tier:1, title:'过故人庄', author:'孟浩然', lines:['故人具鸡黍','邀我至田家','绿树村边合','青山郭外斜','开轩面场圃','把酒话桑麻'] },
+  { tier:1, title:'望洞庭', author:'刘禹锡',   lines:['湖光秋月两相和','潭面无风镜未磨','遥望洞庭山水翠','白银盘里一青螺'] },
+  { tier:2, title:'登飞来峰', author:'王安石', lines:['飞来山上千寻塔','闻说鸡鸣见日升','不畏浮云遮望眼','自缘身在最高层'] },
+  { tier:2, title:'酬乐天扬州初逢席上见赠', author:'刘禹锡',
+    lines:['巴山楚水凄凉地','二十三年弃置身','怀旧空吟闻笛赋','到乡翻似烂柯人','沉舟侧畔千帆过','病树前头万木春','今日听君歌一曲','暂凭杯酒长精神'] },
+  { tier:2, title:'雁门太守行', author:'李贺',
+    lines:['黑云压城城欲摧','甲光向日金鳞开','角声满天秋色里','塞上燕脂凝夜紫','半卷红旗临易水','霜重鼓寒声不起','报君黄金台上意','提携玉龙为君死'] },
+  { tier:2, title:'卖炭翁', author:'白居易', lines:['满面尘灰烟火色','两鬓苍苍十指黑','可怜身上衣正单','心忧炭贱愿天寒'] },
+  { tier:2, title:'竹枝词', author:'刘禹锡', lines:['杨柳青青江水平','闻郎江上唱歌声','东边日出西边雨','道是无晴却有晴'] },
+  { tier:2, title:'秋词', author:'刘禹锡', lines:['自古逢秋悲寂寥','我言秋日胜春朝','晴空一鹤排云上','便引诗情到碧霄'] },
+  { tier:2, title:'十一月四日风雨大作', author:'陆游', lines:['僵卧孤村不自哀','尚思为国戍轮台','夜阑卧听风吹雨','铁马冰河入梦来'] },
+  { tier:2, title:'早春呈水部张十八员外', author:'韩愈', lines:['天街小雨润如酥','草色遥看近却无','最是一年春好处','绝胜烟柳满皇都'] }
+];
+var EXTRA_IDEAS = [
+  { title:'泊船瓜洲', line:'春风又绿江南岸', desc:'春风再度拂过江南岸，一字写尽满目生机' },
+  { title:'题西林壁', line:'不识庐山真面目', desc:'看不清山峦本来的模样，只因自己正身在山中' },
+  { title:'过故人庄', line:'绿树村边合',     desc:'青翠树木在村舍四周合拢成荫' },
+  { title:'望洞庭',   line:'白银盘里一青螺', desc:'月夜湖面如银盘，远处山影似盘中一枚小螺' },
+  { title:'望洞庭',   line:'湖光秋月两相和', desc:'秋夜湖光与月色交融，水天一片澄澈和谐' },
+  { title:'登飞来峰', line:'不畏浮云遮望眼', desc:'登高望远不惧浮云挡住视线，只因立身极高' },
+  { title:'登飞来峰', line:'闻说鸡鸣见日升', desc:'相传鸡鸣时分，于此高塔可望见旭日升起' },
+  { title:'酬乐天扬州初逢席上见赠', line:'沉舟侧畔千帆过', desc:'沉没的船旁，仍有千帆竞发不断驶过' },
+  { title:'酬乐天扬州初逢席上见赠', line:'病树前头万木春', desc:'枯病老树之前，万株新木正迎春勃发' },
+  { title:'雁门太守行', line:'黑云压城城欲摧', desc:'敌军如浓云压向城头，城池仿佛将要倾塌' },
+  { title:'雁门太守行', line:'甲光向日金鳞开', desc:'日照之下铠甲闪耀，宛如金色鳞片层层展开' },
+  { title:'雁门太守行', line:'提携玉龙为君死', desc:'手执宝剑赴汤蹈火，誓以性命相报' },
+  { title:'卖炭翁',   line:'满面尘灰烟火色', desc:'老人满面烟尘灰迹，尽是终日烧炭的辛苦' },
+  { title:'卖炭翁',   line:'心忧炭贱愿天寒', desc:'唯恐炭价太低，反倒盼着天气愈发严寒' },
+  { title:'竹枝词',   line:'东边日出西边雨', desc:'一边晴日一边雨，暗喻人情似晴似雨难测' },
+  { title:'秋词',     line:'晴空一鹤排云上', desc:'秋日晴空中，一只白鹤冲开云层直冲而上' },
+  { title:'早春呈水部张十八员外', line:'天街小雨润如酥', desc:'京城街道细雨蒙蒙，润泽得如同酥油一般' },
+  { title:'早春呈水部张十八员外', line:'草色遥看近却无', desc:'远望一片淡绿草色，走近却仿佛看不见' },
+  { title:'竹枝词',   line:'道是无晴却有晴', desc:'说是无晴却又有晴，借晴雨双关写难测情思' },
+  { title:'十一月四日风雨大作', line:'铁马冰河入梦来', desc:'风雨深夜，披甲战马踏过冰河的景象闯入梦境' }
+];
+/* 三卷扩展诗卷：每卷 4 首，逐卷以 30 / 50 / 70 笔墨解锁，永久生效 */
+var SCROLL_VOLUMES = [
+  { id:'v1', name:'卷一 · 山水清音', cost:30, desc:'江南山水、田园与湖光',
+    titles:['泊船瓜洲','题西林壁','过故人庄','望洞庭'] },
+  { id:'v2', name:'卷二 · 登临怀古', cost:50, desc:'登高抒怀、秋兴与早春',
+    titles:['登飞来峰','酬乐天扬州初逢席上见赠','秋词','早春呈水部张十八员外'] },
+  { id:'v3', name:'卷三 · 世情风骨', cost:70, desc:'边塞、民生与风雨壮志',
+    titles:['雁门太守行','卖炭翁','竹枝词','十一月四日风雨大作'] }
+];
+function isVolumeUnlocked(id){
+  return Array.isArray(state.unlockedVolumes) && state.unlockedVolumes.indexOf(id) >= 0;
+}
+function volumePoems(vol){
+  return EXTRA_POEMS.filter(function(p){ return vol.titles.indexOf(p.title) >= 0; });
+}
+function volumeIdeas(vol){
+  return EXTRA_IDEAS.filter(function(it){ return vol.titles.indexOf(it.title) >= 0; });
+}
+function unlockedVolumes(){
+  return SCROLL_VOLUMES.filter(function(v){ return isVolumeUnlocked(v.id); });
+}
+function unlockedExtraPoems(){
+  var out = [];
+  var vols = unlockedVolumes();
+  for(var i=0;i<vols.length;i++){ out = out.concat(volumePoems(vols[i])); }
+  return out;
+}
+function unlockedExtraIdeas(){
+  var out = [];
+  var vols = unlockedVolumes();
+  for(var i=0;i<vols.length;i++){ out = out.concat(volumeIdeas(vols[i])); }
+  return out;
+}
+function extraTitleUnlocked(title){
+  for(var i=0;i<SCROLL_VOLUMES.length;i++){
+    if(isVolumeUnlocked(SCROLL_VOLUMES[i].id) && SCROLL_VOLUMES[i].titles.indexOf(title) >= 0){ return true; }
+  }
+  return false;
+}
+function getAllPoems(){
+  return POEMS.concat(unlockedExtraPoems());
+}
+function getAllIdeas(){
+  return IDEA_BANK.concat(unlockedExtraIdeas());
+}
+
+/* ---------- 诗句库：46 首，小学高年级至大学常见名句，按句拆分 ----------
+   全部为通行教材原文，已逐句核对无错字、漏字、错序；tier 区分难度层级 */
+var POEMS = [
+  { tier:1, title:'静夜思', author:'李白',   lines:['床前明月光','疑是地上霜','举头望明月','低头思故乡'] },
+  { tier:1, title:'春晓',   author:'孟浩然', lines:['春眠不觉晓','处处闻啼鸟','夜来风雨声','花落知多少'] },
+  { tier:1, title:'登鹳雀楼',author:'王之涣', lines:['白日依山尽','黄河入海流','欲穷千里目','更上一层楼'] },
+  { tier:1, title:'咏鹅',   author:'骆宾王', lines:['曲项向天歌','白毛浮绿水','红掌拨清波'] },
+  { tier:1, title:'悯农',   author:'李绅',   lines:['锄禾日当午','汗滴禾下土','谁知盘中餐','粒粒皆辛苦'] },
+  { tier:1, title:'望岳',   author:'杜甫',   lines:['岱宗夫如何','齐鲁青未了','造化钟神秀','阴阳割昏晓','会当凌绝顶','一览众山小'] },
+  { tier:1, title:'春望',   author:'杜甫',   lines:['国破山河在','城春草木深','感时花溅泪','恨别鸟惊心','烽火连三月','家书抵万金'] },
+  { tier:1, title:'使至塞上',author:'王维',   lines:['征蓬出汉塞','归雁入胡天','大漠孤烟直','长河落日圆'] },
+  { tier:1, title:'钱塘湖春行',author:'白居易',lines:['水面初平云脚低','几处早莺争暖树','谁家新燕啄春泥','乱花渐欲迷人眼','浅草才能没马蹄'] },
+  { tier:1, title:'水调歌头',author:'苏轼',   lines:['明月几时有','把酒问青天','人有悲欢离合','月有阴晴圆缺','但愿人长久','千里共婵娟'] },
+  { tier:1, title:'游山西村',author:'陆游',   lines:['莫笑农家腊酒浑','丰年留客足鸡豚','山重水复疑无路','柳暗花明又一村'] },
+  { tier:1, title:'过零丁洋',author:'文天祥', lines:['山河破碎风飘絮','身世浮沉雨打萍','人生自古谁无死','留取丹心照汗青'] },
+  { tier:1, title:'饮酒',   author:'陶渊明', lines:['结庐在人境','心远地自偏','采菊东篱下','悠然见南山','山气日夕佳','飞鸟相与还'] },
+  { tier:1, title:'赤壁',   author:'杜牧',   lines:['折戟沉沙铁未销','自将磨洗认前朝','东风不与周郎便','铜雀春深锁二乔'] },
+  { tier:1, title:'次北固山下',author:'王湾', lines:['客路青山外','行舟绿水前','潮平两岸阔','风正一帆悬','海日生残夜','江春入旧年'] },
+  { tier:1, title:'早发白帝城',author:'李白', lines:['朝辞白帝彩云间','千里江陵一日还','两岸猿声啼不住','轻舟已过万重山'] },
+  { tier:1, title:'望庐山瀑布',author:'李白', lines:['日照香炉生紫烟','遥看瀑布挂前川','飞流直下三千尺','疑是银河落九天'] },
+  { tier:1, title:'绝句',   author:'杜甫',   lines:['两个黄鹂鸣翠柳','一行白鹭上青天','窗含西岭千秋雪','门泊东吴万里船'] },
+  { tier:1, title:'山行',   author:'杜牧',   lines:['远上寒山石径斜','停车坐爱枫林晚','霜叶红于二月花'] },
+  { tier:1, title:'九月九日忆山东兄弟',author:'王维',lines:['独在异乡为异客','每逢佳节倍思亲','遥知兄弟登高处','遍插茱萸少一人'] },
+  { tier:1, title:'江雪',   author:'柳宗元', lines:['千山鸟飞绝','万径人踪灭','孤舟蓑笠翁','独钓寒江雪'] },
+  { tier:1, title:'赋得古原草送别',author:'白居易',lines:['离离原上草','一岁一枯荣','野火烧不尽','春风吹又生'] },
+  { tier:1, title:'赠汪伦', author:'李白',   lines:['李白乘舟将欲行','忽闻岸上踏歌声','桃花潭水深千尺','不及汪伦送我情'] },
+  { tier:1, title:'望天门山',author:'李白',   lines:['天门中断楚江开','碧水东流至此回','两岸青山相对出','孤帆一片日边来'] },
+  { tier:1, title:'竹里馆', author:'王维',   lines:['独坐幽篁里','弹琴复长啸','深林人不知','明月来相照'] },
+  { tier:1, title:'相思',   author:'王维',   lines:['红豆生南国','春来发几枝','愿君多采撷','此物最相思'] },
+  { tier:1, title:'鹿柴',   author:'王维',   lines:['空山不见人','但闻人语响','返景入深林','复照青苔上'] },
+  { tier:1, title:'春夜喜雨',author:'杜甫',  lines:['好雨知时节','当春乃发生','随风潜入夜','润物细无声','野径云俱黑','江船火独明','晓看红湿处','花重锦官城'] },
+  { tier:1, title:'游子吟', author:'孟郊',   lines:['慈母手中线','游子身上衣','临行密密缝','意恐迟迟归','谁言寸草心','报得三春晖'] },
+  { tier:1, title:'观沧海', author:'曹操',   lines:['东临碣石','以观沧海','水何澹澹','山岛竦峙','树木丛生','百草丰茂','秋风萧瑟','洪波涌起','日月之行','若出其中','星汉灿烂','若出其里'] },
+  { tier:1, title:'归园田居',author:'陶渊明',lines:['少无适俗韵','性本爱丘山','误落尘网中','一去三十年','羁鸟恋旧林','池鱼思故渊','开荒南野际','守拙归园田'] },
+  { tier:1, title:'夏日绝句',author:'李清照',lines:['生当作人杰','死亦为鬼雄','至今思项羽','不肯过江东'] },
+  { tier:1, title:'己亥杂诗',author:'龚自珍',lines:['浩荡离愁白日斜','吟鞭东指即天涯','落红不是无情物','化作春泥更护花'] },
+  { tier:2, title:'将进酒', author:'李白',   lines:['君不见黄河之水天上来','奔流到海不复回','君不见高堂明镜悲白发','朝如青丝暮成雪','人生得意须尽欢','莫使金樽空对月','天生我材必有用','千金散尽还复来'] },
+  { tier:2, title:'行路难', author:'李白',   lines:['金樽清酒斗十千','玉盘珍羞直万钱','停杯投箸不能食','拔剑四顾心茫然','欲渡黄河冰塞川','将登太行雪满山','长风破浪会有时','直挂云帆济沧海'] },
+  { tier:2, title:'登高',   author:'杜甫',   lines:['风急天高猿啸哀','渚清沙白鸟飞回','无边落木萧萧下','不尽长江滚滚来','万里悲秋常作客','百年多病独登台','艰难苦恨繁霜鬓','潦倒新停浊酒杯'] },
+  { tier:2, title:'登岳阳楼',author:'杜甫',  lines:['昔闻洞庭水','今上岳阳楼','吴楚东南坼','乾坤日夜浮','亲朋无一字','老病有孤舟','戎马关山北','凭轩涕泗流'] },
+  { tier:2, title:'春江花月夜',author:'张若虚',lines:['春江潮水连海平','海上明月共潮生','滟滟随波千万里','何处春江无月明','江天一色无纤尘','皎皎空中孤月轮','江畔何人初见月','江月何年初照人','人生代代无穷已'] },
+  { tier:2, title:'琵琶行', author:'白居易', lines:['浔阳江头夜送客','枫叶荻花秋瑟瑟','醉不成欢惨将别','别时茫茫江浸月','转轴拨弦三两声','未成曲调先有情','大弦嘈嘈如急雨','小弦切切如私语','嘈嘈切切错杂弹','大珠小珠落玉盘','东船西舫悄无言','唯见江心秋月白','同是天涯沦落人','相逢何必曾相识'] },
+  { tier:2, title:'锦瑟',   author:'李商隐', lines:['锦瑟无端五十弦','一弦一柱思华年','庄生晓梦迷蝴蝶','望帝春心托杜鹃','沧海月明珠有泪','蓝田日暖玉生烟','此情可待成追忆','只是当时已惘然'] },
+  { tier:2, title:'无题',   author:'李商隐', lines:['相见时难别亦难','东风无力百花残','春蚕到死丝方尽','蜡炬成灰泪始干','晓镜但愁云鬓改','夜吟应觉月光寒','蓬山此去无多路','青鸟殷勤为探看'] },
+  { tier:2, title:'虞美人', author:'李煜',   lines:['春花秋月何时了','往事知多少','小楼昨夜又东风','故国不堪回首月明中','雕栏玉砌应犹在','只是朱颜改','问君能有几多愁','恰似一江春水向东流'] },
+  { tier:2, title:'念奴娇·赤壁怀古',author:'苏轼',lines:['大江东去','乱石穿空','惊涛拍岸','卷起千堆雪','江山如画','一时多少豪杰','遥想公瑾当年','雄姿英发','羽扇纶巾','樯橹灰飞烟灭','人生如梦','一尊还酹江月'] },
+  { tier:2, title:'破阵子', author:'辛弃疾', lines:['醉里挑灯看剑','梦回吹角连营','八百里分麾下炙','五十弦翻塞外声','沙场秋点兵','马作的卢飞快','弓如霹雳弦惊','了却君王天下事','赢得生前身后名','可怜白发生'] },
+  { tier:2, title:'滕王阁诗',author:'王勃',  lines:['滕王高阁临江渚','佩玉鸣鸾罢歌舞','画栋朝飞南浦云','珠帘暮卷西山雨','闲云潭影日悠悠','物换星移几度秋','阁中帝子今何在','槛外长江空自流'] },
+  { tier:2, title:'渔家傲·秋思',author:'范仲淹',lines:['塞下秋来风景异','衡阳雁去无留意','四面边声连角起','长烟落日孤城闭','浊酒一杯家万里','燕然未勒归无计','羌管悠悠霜满地','将军白发征夫泪'] }
+];
+
+/* ---------- 意境题库：画面描述 -> 对应诗句（不直接暴露原句） ----------
+   每项 title+line 均须存在于 POEMS 中，init 时自检 */
+var IDEA_BANK = [
+  { title:'静夜思', line:'床前明月光', desc:'夜深独宿，榻前忽铺一片清辉' },
+  { title:'静夜思', line:'疑是地上霜', desc:'月色太白，一时竟误作深秋寒白' },
+  { title:'静夜思', line:'举头望明月', desc:'仰面遥看天际那一轮清辉' },
+  { title:'静夜思', line:'低头思故乡', desc:'俯首沉吟，心底泛起对故园的牵挂' },
+  { title:'春晓', line:'处处闻啼鸟', desc:'破晓时分，四下里鸟鸣不断' },
+  { title:'春晓', line:'夜来风雨声', desc:'昨夜枕上，依稀听见风过雨落' },
+  { title:'春晓', line:'花落知多少', desc:'晨起惊心，不知经夜吹落了多少春红' },
+  { title:'登鹳雀楼', line:'欲穷千里目', desc:'想把极远处的风物尽收眼底' },
+  { title:'登鹳雀楼', line:'更上一层楼', desc:'站得更高，方能望得更远' },
+  { title:'望岳', line:'会当凌绝顶', desc:'他日志在攀上群山最高处' },
+  { title:'望岳', line:'一览众山小', desc:'登临极顶，回望群峰皆在脚下' },
+  { title:'春望', line:'感时花溅泪', desc:'乱世伤怀，见繁花反而落下泪来' },
+  { title:'春望', line:'家书抵万金', desc:'烽火连天时，一封平安信比珍宝更重' },
+  { title:'使至塞上', line:'大漠孤烟直', desc:'无边沙海上一缕烽烟笔直升起' },
+  { title:'使至塞上', line:'长河落日圆', desc:'大河尽头，一轮夕阳又大又圆' },
+  { title:'水调歌头', line:'但愿人长久', desc:'只愿亲人平安康健，岁岁无恙' },
+  { title:'水调歌头', line:'千里共婵娟', desc:'纵隔千山万水，也同赏这一轮月华' },
+  { title:'游山西村', line:'山重水复疑无路', desc:'层峦叠嶂、溪水回环，仿佛已到绝境' },
+  { title:'游山西村', line:'柳暗花明又一村', desc:'转过深绿与繁花，忽见一处人家' },
+  { title:'过零丁洋', line:'人生自古谁无死', desc:'自古谁能免于一死，唯求死得其所' },
+  { title:'过零丁洋', line:'留取丹心照汗青', desc:'愿把一片赤诚载入史册' },
+  { title:'饮酒', line:'采菊东篱下', desc:'在宅边篱畔随手撷一捧秋英' },
+  { title:'饮酒', line:'悠然见南山', desc:'心境闲远，抬眼无意间望见远岭' },
+  { title:'赤壁', line:'东风不与周郎便', desc:'若无那阵顺风相助，江北胜败或未可知' },
+  { title:'赤壁', line:'铜雀春深锁二乔', desc:'若败，春深台榭里怕要幽居两位江东佳人' },
+  { title:'次北固山下', line:'潮平两岸阔', desc:'江潮涨满，两岸视野顿觉开阔' },
+  { title:'次北固山下', line:'海日生残夜', desc:'夜色未尽，一轮朝阳已从海上升起' },
+  { title:'早发白帝城', line:'两岸猿声啼不住', desc:'轻舟顺流，峡壁间猿鸣此起彼伏' },
+  { title:'早发白帝城', line:'轻舟已过万重山', desc:'一叶扁舟飞掠，层层峰峦皆被甩在身后' },
+  { title:'望庐山瀑布', line:'飞流直下三千尺', desc:'白练自高崖奔泻，状若自天而降' },
+  { title:'望庐山瀑布', line:'疑是银河落九天', desc:'恍惚间以为是天上星河倾泻人间' },
+  { title:'绝句', line:'窗含西岭千秋雪', desc:'凭窗远眺，西山积雪终年不化' },
+  { title:'山行', line:'停车坐爱枫林晚', desc:'驱车半途驻足，只为贪看暮色里的红叶' },
+  { title:'山行', line:'霜叶红于二月花', desc:'经霜的叶片比早春繁花更艳' },
+  { title:'九月九日忆山东兄弟', line:'每逢佳节倍思亲', desc:'团圆时节，对亲人的惦念格外深切' },
+  { title:'江雪', line:'孤舟蓑笠翁', desc:'漫天寒白里，一叶小舟上坐着披蓑戴笠的老者' },
+  { title:'江雪', line:'独钓寒江雪', desc:'天地寂寥，唯有一人于冰冷江面垂纶' },
+  { title:'赋得古原草送别', line:'野火烧不尽', desc:'纵经烈焰焚原，来春依旧生发' },
+  { title:'赋得古原草送别', line:'春风吹又生', desc:'东风一拂，枯原又铺新绿' },
+  { title:'赠汪伦', line:'桃花潭水深千尺', desc:'深潭千丈，仍不及友人相送之情' },
+  { title:'相思', line:'此物最相思', desc:'红豆一粒，最宜寄托绵长惦念' },
+  { title:'鹿柴', line:'返景入深林', desc:'夕照斜穿幽林，在青苔上投下微光' },
+  { title:'春夜喜雨', line:'随风潜入夜', desc:'好雨趁夜悄悄而来，不惊扰人间' },
+  { title:'春夜喜雨', line:'润物细无声', desc:'丝丝缕缕，无声地滋泽万物' },
+  { title:'游子吟', line:'谁言寸草心', desc:'谁说微弱如小草的孝心，能报答春晖般的慈爱' },
+  { title:'将进酒', line:'天生我材必有用', desc:'自信禀赋终有用武之地' },
+  { title:'行路难', line:'长风破浪会有时', desc:'终有一日乘风破万浪，直达彼岸' },
+  { title:'登高', line:'无边落木萧萧下', desc:'旷野无涯，秋叶纷纷飘坠' },
+  { title:'登高', line:'不尽长江滚滚来', desc:'江水奔涌不息，一浪推着一浪' },
+  { title:'春江花月夜', line:'海上明月共潮生', desc:'月轮仿佛随春潮一同自海面涌出' },
+  { title:'琵琶行', line:'同是天涯沦落人', desc:'同样是漂泊失意之人，相逢何必曾相识' },
+  { title:'锦瑟', line:'庄生晓梦迷蝴蝶', desc:'破晓一梦，恍惚难辨物我' },
+  { title:'无题', line:'春蚕到死丝方尽', desc:'至死方休的缠绵牵念' },
+  { title:'虞美人', line:'恰似一江春水向东流', desc:'无穷愁绪，正如满江春水滚滚东去' },
+  { title:'念奴娇·赤壁怀古', line:'乱石穿空', desc:'陡峭崖石直刺云天' },
+  { title:'念奴娇·赤壁怀古', line:'惊涛拍岸', desc:'汹涌浪涛不断撞击江岸' },
+  { title:'破阵子', line:'醉里挑灯看剑', desc:'酒意微醺，拨亮灯芯反复端详兵刃' },
+  { title:'滕王阁诗', line:'画栋朝飞南浦云', desc:'晨光里，雕梁画栋似与南浦云影齐飞' },
+  { title:'渔家傲·秋思', line:'浊酒一杯家万里', desc:'边关一杯淡酒，家却在万里之外' },
+  { title:'己亥杂诗', line:'落红不是无情物', desc:'飘零的花瓣并非无情，犹愿化作春泥护花' }
+];
+
+/* ---------- 混淆字库：正字 -> 同音/形近/诗意相近的干扰字 ----------
+   目标：干扰项需"像那么回事"，逼玩家靠记忆与意境判断，而非排除虚词
+   约束：每个干扰数组都不含正字本身，且至少 2 个不同干扰字 */
+var CONFUSE = {
+  '床':['度','庄','牀'], '前':['剪','煎','钱'], '明':['朋','名','鸣'], '月':['目','日','玥'], '光':['先','兆','广'], '疑':['凝','颖','宜'],
+  '是':['足','旦','事'], '地':['他','池','第'], '上':['土','士','尚'], '霜':['雪','露','双'], '举':['兴','誉','居'], '头':['买','斗','投'],
+  '望':['忘','妄','网'], '低':['底','抵','滴'], '思':['恩','田','丝'], '故':['敌','固','顾'], '乡':['多','向','香'], '春':['奉','奏','椿'],
+  '眠':['眼','民','绵'], '不':['下','丕','步'], '觉':['学','搅','角'], '晓':['烧','浇','小'], '处':['外','冬','楚'], '闻':['问','间','文'],
+  '啼':['蹄','谛','提'], '鸟':['乌','鸣','岛'], '夜':['液','腋','烬'], '来':['未','米','莱'], '风':['凤','讽','峰'], '雨':['两','南','语'],
+  '声':['生','升','申'], '花':['化','华','袍'], '落':['洛','格','陆'], '知':['智','和','之'], '多':['夕','移','哆'], '少':['小','抄','绍'],
+  '白':['自','百','柏'], '日':['目','曰','月'], '依':['衣','仪','伊'], '山':['出','汕','杉'], '尽':['尺','烬','进'], '黄':['皇','煌','璜'],
+  '河':['何','呵','荷'], '入':['人','八','如'], '海':['每','悔','梅'], '流':['留','琉','榴'], '欲':['浴','裕','玉'], '穷':['究','穹','琼'],
+  '千':['干','迁','阡'], '里':['理','裹','鲤'], '目':['自','木','沐'], '更':['吏','便','庚'], '层':['曾','屋','增'], '楼':['搂','篓','娄'],
+  '鹅':['我','峨','俄'], '曲':['由','屈','娶'], '项':['顶','倾','巷'], '向':['问','响','项'], '天':['夫','夭','添'], '歌':['哥','谔','戈'],
+  '毛':['手','屯','茅'], '浮':['俘','乳','符'], '绿':['录','禄','律'], '水':['木','永','谁'], '红':['虹','工','宏'], '掌':['撑','长','障'],
+  '拨':['拔','泼','波'], '清':['青','请','情'], '波':['破','皮','播'], '锄':['助','祖','除'], '禾':['木','和','何'], '当':['挡','堂','铛'],
+  '午':['牛','干','伍'], '汗':['汉','杆','旱'], '滴':['摘','敌','涤'], '土':['士','工','吐'], '谁':['堆','唯','催'], '盘':['盆','磐','般'],
+  '餐':['残','掺','灿'], '粒':['位','泣','立'], '皆':['谐','偕','阶'], '辛':['幸','锌','新'], '苦':['若','古','枯'], '岱':['带','待','代'],
+  '宗':['综','踪','棕'], '夫':['天','失','扶'], '如':['知','茹','汝'], '齐':['济','斋','其'], '鲁':['曾','鱼','橹'], '青':['清','情','晴'],
+  '未':['末','木','味'], '了':['子','辽','疗'], '造':['选','告','糙'], '化':['花','华','划'], '钟':['忠','衷','盅'], '神':['审','伸','绅'],
+  '秀':['绣','透','季'], '阴':['阳','荫','音'], '阳':['阴','洋','羊'], '割':['害','瞎','阔'], '昏':['婚','晕','浑'], '会':['汇','云','绘'],
+  '凌':['陵','菱','临'], '绝':['决','艳','色'], '顶':['项','订','鼎'], '览':['揽','坚','监'], '众':['从','纵','重'], '国':['园','圈','或'],
+  '破':['坡','披','颇'], '在':['再','存','才'], '城':['成','诚','程'], '草':['早','卓','章'], '深':['身','申','沈'], '感':['敢','惑','咸'],
+  '时':['诗','村','侍'], '溅':['贱','浅','践'], '泪':['类','目','累'], '恨':['很','根','狠'], '别':['列','另','到'], '惊':['京','经','掠'],
+  '心':['必','新','芯'], '烽':['峰','锋','逢'], '火':['伙','灭','失'], '连':['联','莲','链'], '书':['诗','画','舒'], '抵':['低','底','邸'],
+  '万':['方','厉','迈'], '金':['今','斤','津'], '征':['证','政','症'], '蓬':['逢','篷','峰'], '出':['山','击','拙'], '汉':['汗','叹','仅'],
+  '塞':['赛','寒','寨'], '归':['旧','妇','规'], '雁':['燕','鹰','雅'], '胡':['湖','糊','蝴'], '大':['犬','太','天'], '漠':['莫','寞','摸'],
+  '孤':['狐','弧','瓜'], '烟':['咽','胭','因'], '直':['值','植','真'], '圆':['园','元','员'], '湖':['胡','糊','蝴'], '面':['而','回','棉'],
+  '初':['刀','切','衬'], '平':['评','苹','凭'], '云':['去','运','匀'], '脚':['角','却','腿'], '几':['机','己','凡'], '早':['草','旦','旱'],
+  '莺':['英','樱','鹦'], '争':['挣','睁','筝'], '暖':['缓','援','授'], '树':['村','对','株'], '家':['冢','稼','加'], '燕':['雁','宴','堰'],
+  '啄':['逐','琢','捉'], '泥':['尼','呢','拟'], '乱':['刮','敌','略'], '渐':['斩','惭','溅'], '迷':['谜','米','弥'], '人':['入','八','大'],
+  '眼':['眠','泪','艮'], '浅':['钱','残','贱'], '才':['材','财','寸'], '能':['熊','态','耐'], '没':['设','投','沿'], '马':['鸟','乌','码'],
+  '蹄':['啼','谛','提'], '有':['右','友','又'], '把':['爸','巴','靶'], '酒':['洒','酉','酬'], '问':['闻','间','闷'], '但':['担','旦','胆'],
+  '愿':['原','源','院'], '长':['常','场','肠'], '久':['欠','玖','灸'], '共':['供','公','洪'], '婵':['蝉','禅','单'], '娟':['捐','鹃','绢'],
+  '欢':['观','吹','饮'], '离':['篱','梨','理'], '合':['和','会','盒'], '缺':['却','决','阙'], '莫':['幕','暮','漠'], '笑':['笺','第','啸'],
+  '农':['浓','依','衣'], '腊':['蜡','猎','借'], '浑':['混','军','挥'], '丰':['风','半','升'], '年':['千','午','念'], '留':['流','溜','榴'],
+  '客':['各','格','容'], '足':['是','定','族'], '鸡':['鸣','鸟','溪'], '豚':['肫','腿','猪'], '重':['众','种','仲'], '复':['夏','腹','覆'],
+  '路':['洛','露','咯'], '无':['元','天','抚'], '暗':['音','谙','黯'], '又':['右','叉','仅'], '村':['材','树','寸'], '碎':['粹','卒','醉'],
+  '絮':['怒','奴','如'], '身':['生','自','射'], '沉':['沈','深','枕'], '萍':['苹','平','评'], '自':['白','目','息'], '古':['吉','故','苦'],
+  '死':['歹','比','葬'], '取':['趣','娶','敢'], '丹':['舟','彤','单'], '照':['昭','召','熙'], '结':['接','洁','桔'], '庐':['炉','芦','卢'],
+  '境':['镜','竟','净'], '远':['运','院','选'], '偏':['篇','编','遍'], '采':['彩','菜','睬'], '菊':['掬','鞠','局'], '篱':['离','梨','理'],
+  '下':['上','不','夏'], '悠':['攸','幽','尤'], '然':['燃','染','谈'], '见':['贝','现','看'], '南':['难','楠','男'], '气':['汽','弃','乞'],
+  '佳':['家','嘉','加'], '还':['环','怀','塔'], '折':['析','拆','哲'], 
+'戟':['战','截','乾'], '沙':['纱','砂','抄'], '铁':['秩','跌','失'],
+  '销':['消','削','宵'], '将':['浆','奖','降'], '磨':['摩','魔','模'], '洗':['先','洒','铣'], '认':['让','识','队'], '朝':['潮','嘲','招'],
+  '与':['于','予','兴'], '周':['州','洲','调'], '郎':['朗','狼','廊'], '便':['更','使','变'], '铜':['桐','筒','同'], '雀':['鹊','确','却'],
+  '锁':['琐','索','销'], '二':['三','两','仁'], '乔':['桥','娇','骄'], '外':['处','朴','夕'], '舟':['州','丹','船'], '阔':['闯','间','活'],
+  '正':['止','政','征'], '帆':['凡','矾','翻'], '悬':['县','玄','旋'], '残':['钱','浅','贱'], '旧':['日','目','舅'], '辞':['词','辩','辛'],
+  '帝':['第','蒂','谛'], '彩':['采','踩','睬'], '间':['问','闻','简'], '猿':['援','袁','园'], '住':['往','柱','注'], '轻':['经','倾','氢'],
+  '过':['边','付','迈'], '香':['乡','相','箱'], '炉':['庐','芦','卢'], '生':['升','牲','甥'], '紫':['絮','此','柴'], '遥':['摇','谣','瑶'],
+  '看':['着','昏','盾'], '挂':['桂','蛙','佳'], '川':['州','穿','训'], '飞':['非','肥','气'], '尺':['尽','迟','咫'], '九':['久','酒','丸'],
+  '银':['很','跟','根'], '两':['雨','俩','南'], '个':['各','介','人'], '鹂':['离','丽','俪'], '鸣':['呜','鸡','明'], '翠':['脆','粹','卒'],
+  '柳':['卯','留','聊'], '行':['形','型','衡'], '鹭':['路','露','鹿'], '窗':['囱','聪','突'], '含':['今','念','涵'], '岭':['铃','龄','领'],
+  '雪':['雷','需','霜'], '门':['们','问','间'], '泊':['伯','怕','柏'], '东':['冬','栋','陈'], '吴':['吞','误','梧'], '船':['般','航','舷'],
+  '寒':['塞','赛','韩'], '径':['经','轻','泾'], '斜':['科','叙','途'], '停':['亭','庭','婷'], '车':['东','军','阵'], '坐':['座','挫','做'],
+  '爱':['受','授','暖'], '枫':['风','疯','讽'], '晚':['免','挽','冕'], '叶':['业','汁','华'], '于':['干','与','予'], '独':['读','犊','烛'],
+  '异':['导','弃','已'], '为':['办','力','伪'], '逢':['缝','峰','锋'], '倍':['陪','培','备'], '节':['结','洁','截'], '亲':['新','辛','条'],
+  '兄':['允','克','祝'], '登':['灯','凳','澄'], '高':['膏','篙','稿'], '遍':['偏','编','篇'], '插':['播','擦','查'], '茱':['珠','朱','株'],
+  '萸':['臾','俞','榆'], '踪':['综','宗','棕'], '灭':['火','灰','灾'], '蓑':['衰','哀','裹'], '笠':['立','粒','签'], '翁':['公','瓮','嗡'],
+  '钓':['钩','约','的'], '原':['源','圆','园'], '岁':['多','夕','祟'], '枯':['姑','故','苦'], '荣':['容','溶','融'], '野':['里','墅','冶'],
+  '烧':['浇','晓','饶'], '吹':['欢','炊','次'], '乘':['剩','承','城'], '忽':['勿','葱','息'], '岸':['崖','汗','按'], '踏':['塌','沓'],
+  '桃':['逃','淘','挑'], '潭':['谭','谈','覃'], '及':['级','急','极'], '伦':['轮','论','沦'], '送':['松','宋','诵'], '情':['清','晴','请'],
+  '中':['忠','终','钟'], '断':['段','缎','锻'], '楚':['禁','梦','础'], '开':['井','升','研'], '碧':['壁','璧','僻'], '至':['到','致','室'],
+  '此':['比','些','紫'], '回':['面','囚','洄'], '相':['想','箱','湘'], '对':['村','树','封'], '片':['斤','牌','扁'], '边':['过','迈','编'],
+  '幽':['悠','优','尤'], '篁':['皇','煌','簧'], '弹':['惮','蝉','坛'], '琴':['勤','禽'], '啸':['萧','箫'], '豆':['逗','痘','头'],
+  '发':['法','伐','阀'], '枝':['支','肢','芝'], '君':['军','均','钧'], '撷':['携','鞋','洁'], '物':['勿','吻','忽'], '最':['取','罪','醉'],
+  '空':['孔','控','穴'], '语':['吾','误','悟'], '响':['向','想','项'], '景':['影','京','经'], '苔':['台','抬','胎'], '好':['号','浩','考'],
+  '乃':['及','奶','仍'], '潜':['替','渐','钱'], '润':['闰','门','闻'], '细':['田','系','戏'], '俱':['具','惧','句'], '黑':['里','墨','嘿'],
+  '锦':['绵','帛','谨'], '官':['宫','管','冠'], '湿':['温','显','实'], '慈':['磁','兹','滋'], '母':['毋','每','海'], '手':['首','守','毛'],
+  '线':['钱','浅','残'], '游':['优','犹'], '子':['字','自','了'], '衣':['依','医','仪'], '临':['监','坚','蓝'], '密':['蜜','秘','瑟'],
+  '缝':['逢','峰','锋'], '意':['义','议','艺'], '恐':['巩','筑','控'], '迟':['尺','池','织'], '言':['信','严','研'], '寸':['村','材','过'],
+  '报':['抱','饱','袍'], '得':['德','待','侍'], '三':['二','山','王'], '晖':['辉','挥','浑'], '碣':['揭','竭','喝'], '石':['古','右','若'],
+  '以':['已','己','似'], '观':['欢','现','官'], '沧':['苍','舱','抢'], '何':['河','荷','呵'], '澹':['淡','谈','炎'], '竦':['耸','悚','松'],
+  '峙':['恃','待','诗'], '木':['本','禾','未'], '丛':['从','纵','重'], '百':['白','柏','陌'], '茂':['戊','冒','貌'], '萧':['肃','箫','消'],
+  '瑟':['琴','必','涩'], '洪':['宏','鸿','红'], '涌':['勇','踊','通'], '起':['越','超','赴'], '星':['兴','腥','醒'], '灿':['烂','仙'],
+  '烂':['滥','栏','兰'], '若':['苦','惹'], '其':['期','棋','旗'], '适':['释','拾','识'], '俗':['谷','浴','裕'], '韵':['均','匀','蕴'],
+  '本':['木','体','笨'], '丘':['兵','岳','邱'], '误':['悟','语','吾'], '尘':['尖','臣','沉'], '网':['罔','往','旺'], '去':['云','法','却'],
+  '羁':['奇','寄'], '恋':['念','变','峦'], '林':['木','淋','临'], '池':['地','他','驰'], '渊':['源','园','缘'], '荒':['慌','黄','皇'],
+  '际':['迹','季','济'], '守':['首','手','兽'], '拙':['绌','出','苗'], '园':['圆','源','原'], '作':['做','昨','咋'], '杰':['洁','结','截'],
+  '亦':['赤','迹','液'], '鬼':['瑰','愧','轨'], '雄':['熊','胸','弘'], '今':['金','斤','津'], '羽':['雨','语','习'], '肯':['背','脊','啃'],
+  '江':['工','红','缸'], '浩':['告','皓','造'], '荡':['汤','烫','趟'], '愁':['秋','稠','踌'], '吟':['今','念','含'], '鞭':['便','变','边'],
+  '指':['脂','旨','挚'], '即':['既','极','急'], '涯':['崖','牙','芽'], '护':['户','庐','芦'], '之':['知','芝','支'], '奔':['贲','奋','本'],
+  '堂':['膛','棠','唐'], '镜':['境','竟','净'], '悲':['辈','背','非'], '丝':['思','司','诗'], '暮':['幕','慕','墓'], '成':['城','诚','程'],
+  '樽':['尊','遵'], '材':['才','财','村'], '必':['心','毕','壁'], '用':['周','同','佣'], '散':['撒','败'], '斗':['抖','头','升'],
+  '十':['什','石','时'], '玉':['王','主','钰'], '珍':['真','诊','珠'], '羞':['差','着','馐'], '杯':['怀','坏','抔'], '投':['头','役','设'],
+  '箸':['著','竹','筑'], '食':['良','蚀','实'], '拔':['拨','泼','波'], '剑':['检','敛','建'], '顾':['故','固','雇'], '茫':['芒','忙','盲'],
+  '渡':['度','镀'], '冰':['水','凝','兵'], '太':['大','犬','态'], '满':['瞒','闷','漫'], '浪':['狼','郎','朗'], '济':['挤','剂','齐'],
+  '急':['及','级','极'], '哀':['衰','衣','埃'], '渚':['诸','储','煮'], '滚':['衮','棍','混'], '秋':['愁','揪','丘'], '常':['长','场','尝'],
+  '病':['丙','柄','并'], '台':['苔','抬','胎'], '艰':['坚','监','肩'], '难':['滩','摊','傩'], '繁':['凡','烦','蕃'], '鬓':['宾','滨','髌'],
+  '潦':['撩','僚','了'], '倒':['到','道','导'], '新':['亲','薪','辛'], '浊':['独','烛','捉'], '昔':['惜','借','错'], '洞':['同','桐','恫'],
+  '庭':['亭','停','廷'], '坼':['拆','折','斥'], '乾':['干','迁','阡'], '坤':['申','绅','昆'], '朋':['明','鹏','崩'], '一':['二','三','乙'],
+  '字':['子','自','学'], '老':['考','者','佬'], '戎':['绒','戌','戊'], '关':['天','夫','并'], '北':['比','背','备'], '凭':['平','评','冯'],
+  '轩':['宣','喧','垣'], '涕':['弟','梯','替'], '泗':['四','似','寺'], '潮':['朝','嘲','招'], '滟':['艳','焰','堰'], '随':['隋','髓','绥'],
+  '色':['巴','绝','艳'], '纤':['千','迁','歼'], '皎':['交','胶','姣'], '轮':['伦','论','沦'], '畔':['半','伴','判'], '代':['带','待','岱'],
+  '已':['己','以','似'], '浔':['寻','询','旬'], '荻':['获','敌','笛'], '醉':['粹','卒'], '惨':['参','渗','残'], '漫':['慢','曼','蔓'],
+  '浸':['侵','寝','渐'], '转':['传','砖','专'], '轴':['油','抽','由'], '弦':['玄','眩','旋'], '调':['周','绸','凋'], '先':['生','失'],
+  '嘈':['遭','槽','曹'], '小':['少','晓','孝'], '切':['砌','窃','且'], '私':['和','移','思'], '错':['惜','借','措'], '杂':['柴','朵','集'],
+  '珠':['株','朱','诛'], '西':['栖','昔','溪'], '舫':['仿','访','纺'], '悄':['消','稍','哨'], '唯':['维','惟','堆'], '同':['铜','桐','筒'],
+  '沦':['伦','轮'], '曾':['增','层','蹭'], '识':['织','职','帜'], '端':['瑞','湍','专'], '五':['午','伍','舞'], '柱':['住','注','往'],
+  '华':['花','化','哗'], '庄':['床','桩'], '梦':['林','瞢'], '蝴':['胡','糊'], '蝶':['碟','谍','牒'], '托':['拖','脱','拓'],
+  '杜':['社','肚','渡'], '鹃':['捐','娟','绢'], '蓝':['篮','兰','拦'], '田':['由','申','甸'], '可':['何','河','苛'], '待':['侍','持'],
+  '追':['坠','逐','锥'], '忆':['艺','亿','谊'], '只':['知','织','肢'], '惘':['罔','往','网'], '力':['刀','办','劝'], '蚕':['吞','茧','蚤'],
+  '到':['倒','道','导'], '方':['万','芳','防'], '蜡':['腊','猎','借'], '炬':['拒','距','具'], '灰':['恢','挥','该'], '始':['治','胎','怡'],
+  '干':['于','千','甘'], '改':['攻','政','败'], '应':['因','英','鹰'], '殷':['隐','勤','欣'], '勤':['谨','琴','懃'], '探':['深','采','掭'],
+  '往':['住','柱','注'], '事':['是','足','寺'], '昨':['作','咋','诈'], '堪':['勘','甚','湛'], '首':['手','守','道'], '雕':['凋','调','碉'],
+  '栏':['拦','兰','烂'], '砌':['切','窃','彻'], '犹':['尤','优','忧'], '朱':['珠','株','诛'], '颜':['彦','谚'], '恰':['洽','合','给'],
+  '似':['以','已','己'], '淘':['陶','涛','滔'], '穿':['川','传','专'], '涛':['寿','筹'], '拍':['伯','怕','柏'], '卷':['券','倦','圈'],
+  '堆':['推','唯'], '画':['化','划','华'], '豪':['毫','濠','壕'], '想':['相','箱'], '公':['功','工','宫'], '瑾':['谨','勤','馑'],
+  '姿':['资','咨'], '英':['莺','樱','瑛'], '扇':['善','煽','骗'], '纶':['伦','轮','论'], '巾':['今','斤','津'], '谈':['淡','痰','谭'],
+  '樯':['墙','蔷'], '橹':['鲁','芦'], '尊':['遵','樽','蹲'], '酹':['酬','酌'], '挑':['桃','逃','眺'], '灯':['登','凳','澄'],
+  '角':['脚','却','腿'], '营':['萤','莹','荣'], '八':['入','人','巴'], '分':['纷','粉','份'], '麾':['挥','辉'], '炙':['灸','治','赤'],
+  '翻':['番','帆','凡'], '场':['扬','汤','畅'], '点':['占','店','典'], '兵':['丘','岳','宾'], '的':['白','约','钓'], '卢':['炉','芦'],
+  '快':['块','决'], '弓':['引','弘','穹'], '霹':['辟','劈'], '雳':['历','厉'], '却':['确','雀'], '王':['主','玉','皇'],
+  '赢':['羸','营'], '后':['厚','候','右'], '名':['明','鸣','铭'], '怜':['拎','冷','岭'], '滕':['腾','藤'], '阁':['搁','各'],
+  '佩':['配','倍'], '鸾':['恋','栾'], '罢':['摆','吧'], '舞':['午','伍','武'], '栋':['冻','东'], '浦':['捕','铺','蒲'],
+  '帘':['连','莲','廉'], '闲':['间','问'], '影':['景','映','迎'], '换':['唤','涣'], '移':['多','宜'], '度':['渡','席','庄'],
+  '槛':['滥','蓝'], '衡':['恒','横'], '四':['似','泗','寺'], '嶂':['障','章'], '闭':['闲','问'], '勒':['勤','鞋'],
+  '计':['记','技'], '羌':['姜','羊'], '管':['官','馆'], '军':['君','均'],
+};
+/* 兜底：正字无映射时，用常见意象字凑干扰（仍属诗词常用字，不用虚词） */
+var FILLER = ['风','月','花','雪','云','山','水','江','林','雁','舟','柳','泉','露'];
+
+/* ---------- 全局状态（保留原字段，扩展战斗字段） ---------- */
+var state = {
+  mode:null,            // 'level' | 'endless' | null
+  monsterHP:100,        // 当前妖怪剩余血量
+  playerHP:100,         // 书童血量
+  combo:0,              // 连击
+  timer:10,             // 本回合倒计时（秒）
+  currentPoem:null,     // 本回合诗句对象
+  hand:[],              // 本回合手牌（字符数组）
+  running:false,        // 是否在局中
+  /* 骨架显示用辅助字段（保留） */
+  currentLocation:'—',
+  progress:'—',
+  bestMileage:0,
+  bestCombo:0,
+  /* 战斗循环扩展字段 */
+  nodeIndex:0,          // 关卡节点索引
+  mileage:0,            // 无尽模式里程
+  roundLocked:false,    // 回合结算中，防止连点
+  correctChar:'',       // 本回合正确字（正字）
+  wrongChar:'',         // 本回合卷轴上的错字
+  wrongIndex:-1,        // 错字在诗句中的位置
+  monsterMaxHP:100,     // 当前妖怪满血（Boss 更高）
+  /* 进阶玩法字段 */
+  questionType:'fill',  // 题型：fill补字 / judge辨错 / idea意境
+  roundLimit:8,         // 本回合倒计时上限
+  advanced:false,       // 是否进阶难度
+  monsterSkill:'',      // 本回合妖怪技能：''/veil墨染/reverse颠倒/blur水流/seal落石/mix混合
+  crit:false,           // 本回合是否暴击（连击≥8触发）
+  isCorrectSentence:true,// 辨错题：给出的句子是否本来就是对的
+  ideaDesc:'',          // 意境题画面描述
+  ideaCandidates:[],    // 意境题诗句候选（字符串数组）
+  /* 第三阶段：成长 / 章节 / 无尽深度 */
+  level:1,              // 书生等级
+  exp:0,                // 当前经验
+  expNeed:60,           // 升级所需经验
+  maxHP:100,            // HP 上限（随等级提升）
+  energy:0,             // 诗成能量 0~100
+  energyMax:100,
+  energyGain:12,        // 每次命中累积能量（随等级小幅提升）
+  brush:0,              // 笔墨值（通关 / 里程奖励）
+  itemUsed:{tea:0,talisman:0,dan:0}, // 本局笔墨道具使用次数（每局各限 2 次，不入存档）
+  unlockedLines:[],     // 已录诗句（title|line）
+  chaptersCleared:0,    // 已通关章节数
+  unlockedVolumes:[],   // 已分批解锁的扩展诗卷 id（v1/v2/v3）
+  chapter:1,            // 当前关卡章节 id
+  reviveUsed:false,     // 本局是否已复活
+  skillPower:1,         // 无尽技能强度：每5程+1
+  skillChance:0.25,     // 当前节点墨怪技能触发概率（随节点/里程递增）
+  roundSerial:0,        // 回合序号（题型轮换）
+  isBossNode:false,     // 当前节点是否为 Boss
+  leaderboard:[],       // 无尽本地排行榜前10
+  mistakes:[],          // 本局错题复盘（最近10条）
+  lastMistakes:[],      // 最近一局错题（主菜单错题本，最近10条）
+  paused:false,         // 对局内二段确认暂停中
+  monsterType:'ink',    // 当前妖怪外形：ink/scroll/water/stone/boss
+  monsterName:'小墨妖',  // 当前妖怪名字（显示在卷轴 HP 行）
+  skillName:'',         // 当前妖怪技能名（与外形一一对应）
+  skillTone:'ink',      // 技能特效色调：ink/scroll/water/stone/boss
+  muted:false           // 全局静音开关
+};
+/* 初始 state 快照：供隐藏式「重置进度」恢复默认值 */
+var INITIAL_STATE = JSON.parse(JSON.stringify(state));
+var MISSING_IDS = [];
+function byId(id){
+  var node = document.getElementById(id);
+  if(!node){
+    console.warn('[诗词魔法对决] 未找到 DOM id：' + id);
+    MISSING_IDS.push(id);
+  }
+  return node;
+}
+
+/* 原有 11 个 id 保持不变，新增战斗相关 id（用 byId 同样做空值保护） */
+var el = {
+  menuScreen : byId('menu-screen'),
+  gameScreen : byId('game-screen'),
+  btnLevel   : byId('btn-level'),
+  btnEndless : byId('btn-endless'),
+  btnBack    : byId('btn-back'),
+  hpFill     : byId('hp-fill'),
+  hpText     : byId('hp-text'),
+  combo      : byId('hud-combo'),
+  timer      : byId('hud-timer'),
+  location   : byId('hud-location'),
+  progress   : byId('hud-progress'),
+  poemLine   : byId('poem-line'),
+  monsterHP  : byId('monster-hp-line'),
+  handBox    : byId('hand-container'),
+  resultMask : byId('result-overlay'),
+  resultTitle: byId('result-title'),
+  resultDesc : byId('result-desc'),
+  btnRestart : byId('btn-restart'),
+  btnResultMenu: byId('btn-result-menu'),
+  /* 第三阶段新增 id（同样做空值保护） */
+  btnLevel2  : byId('btn-level2'),
+  btnLevel2Sub: byId('btn-level2-sub'),
+  rankOverlay: byId('rank-overlay'),
+  rankList   : byId('rank-list'),
+  btnRankClose: byId('btn-rank-close'),
+  menuStatus : byId('menu-status'),
+  hudLevel   : byId('hud-level'),
+  expFill    : byId('exp-fill'),
+  energyFill : byId('energy-fill'),
+  hudBrush   : byId('hud-brush'),
+  itemBrush  : byId('item-brush'),
+  btnUlt     : byId('btn-ult'),
+  btnItemTea : byId('btn-item-tea'),
+  btnItemTalisman: byId('btn-item-talisman'),
+  btnItemDan : byId('btn-item-dan'),
+  handHint   : byId('hand-hint'),
+  skillNotice: byId('skill-notice'),
+  btnNextChapter: byId('btn-next-chapter'),
+  btnRevive  : byId('btn-revive'),
+  btnReviveSub: byId('btn-revive-sub'),
+  /* 第四阶段新增 id（同样做空值保护） */
+  btnMuteMenu: byId('btn-mute-menu'),
+  btnMuteHud : byId('btn-mute-hud'),
+  btnLevel3  : byId('btn-level3'),
+  btnResultEndless: byId('btn-result-endless'),
+  reviewBox  : byId('review-box'),
+  reviewList : byId('review-list'),
+  /* 关卡递增 / 暂停二段确认 / 错题本与已录诗句 */
+  pauseOverlay: byId('pause-overlay'),
+  btnPauseResume: byId('btn-pause-resume'),
+  btnPauseReview: byId('btn-pause-review'),
+  btnPauseMenu: byId('btn-pause-menu'),
+  bookOverlay: byId('book-overlay'),
+  bookTitle  : byId('book-title'),
+  bookDesc   : byId('book-desc'),
+  bookList   : byId('book-list'),
+  btnBookClose: byId('btn-book-close'),
+  libraryOverlay: byId('library-overlay'),
+  libSummary: byId('lib-summary'),
+  libContent: byId('lib-content'),
+  libBase    : byId('lib-base'),
+  libBaseStat: byId('lib-base-stat'),
+  libExtraSection: byId('lib-extra-section'),
+  libExtra   : byId('lib-extra'),
+  libExtraStat: byId('lib-extra-stat'),
+  btnLibClose: byId('btn-lib-close'),
+  /* 玩法说明新增 id（同样做空值保护） */
+  btnHelp    : byId('btn-help'),
+  helpOverlay: byId('help-overlay'),
+  btnHelpClose: byId('btn-help-close'),
+  /* 书斋二级面板 / 扩展诗卷详情 */
+  btnStudy   : byId('btn-study'),
+  studyOverlay: byId('study-overlay'),
+  btnStudyClose: byId('btn-study-close'),
+  btnStudyMistakes: byId('btn-study-mistakes'),
+  btnStudyMistakesSub: byId('btn-study-mistakes-sub'),
+  btnStudyPoems: byId('btn-study-poems'),
+  btnStudyPoemsSub: byId('btn-study-poems-sub'),
+  btnStudyRanking: byId('btn-study-ranking'),
+  btnStudyScrolls: byId('btn-study-scrolls'),
+  btnStudyScrollsSub: byId('btn-study-scrolls-sub'),
+  scrollOverlay: byId('scroll-overlay'),
+  scrollTitle: byId('scroll-title'),
+  scrollDesc : byId('scroll-desc'),
+  scrollDetail: byId('scroll-detail'),
+  scrollUnlockNote: byId('scroll-unlock-note'),
+  btnScrollClose: byId('btn-scroll-close'),
+  /* 战斗特效层新增 id（同样做空值保护） */
+  fxLayer    : byId('fx-layer'),
+  fxSlash    : byId('fx-slash'),
+  fxBeam     : byId('fx-beam'),
+  fxFlash    : byId('fx-flash'),
+  fxDmg      : byId('fx-dmg'),
+  fxParticles: byId('fx-particles')
+};
+
+/* ---------- 安全写入：节点缺失时跳过，避免 TypeError ---------- */
+function setText(node,value){ if(node){ node.textContent = value; } }
+function setWidth(node,pct){ if(node){ node.style.width = Math.max(0,Math.min(100,pct)) + '%'; } }
+var veilTimers = [], noticeTimer = null;
+var VEIL_DURATION = 2500;   // 墨汁自然消散时间（ms）
+function clearVeilTimers(){
+  for(var i=0;i<veilTimers.length;i++){ clearTimeout(veilTimers[i]); }
+  veilTimers = [];
+}
+function isReverseActive(){
+  if(state.monsterSkill === 'reverse'){ return true; }
+  // 大墨魔混合技：补字/辨错题叠加语序颠倒；意境题卷轴是画面描述，改为叠加水雾模糊
+  return state.monsterSkill === 'mix' && (state.questionType === 'judge' || state.questionType === 'fill');
+}
+function monsterParticleKind(){
+  if(state.monsterType === 'stone'){ return 'stone'; }
+  if(state.monsterType === 'water'){ return 'water'; }
+  if(state.monsterType === 'scroll'){ return 'paper'; }
+  return 'ink';
+}
+function showSkillNotice(text, tone){
+  if(!el.skillNotice){ return; }
+  if(noticeTimer){ clearTimeout(noticeTimer); noticeTimer = null; }
+  el.skillNotice.className = 'skill-notice tone-' + (tone || state.skillTone || 'ink');
+  el.skillNotice.textContent = text;
+  el.skillNotice.hidden = false;
+  void el.skillNotice.offsetWidth;   // 重启动画
+  noticeTimer = setTimeout(function(){
+    if(el.skillNotice){ el.skillNotice.hidden = true; }
+    noticeTimer = null;
+  },2600);
+}
+function hideSkillNotice(){
+  if(noticeTimer){ clearTimeout(noticeTimer); noticeTimer = null; }
+  if(el.skillNotice){ el.skillNotice.hidden = true; }
+}
+function fxInkMist(kind){
+  var area = el.handHint ? el.handHint.parentNode : null;
+  if(!area){ return; }
+  var cls = kind === 'stone' ? 'stone-mist' : (kind === 'water' ? 'water-mist' : 'ink-mist');
+  area.classList.remove('ink-mist','water-mist','stone-mist');
+  void area.offsetWidth;
+  area.classList.add(cls);
+  setTimeout(function(){ if(area){ area.classList.remove(cls); } },580);
+}
+/* 统一清理遮牌、封牌、模糊与卷轴扰动；「诗成」破法与换回合均调用 */
+function restoreVeiledCards(){
+  clearVeilTimers();
+  if(el.handBox){
+    var cards = el.handBox.querySelectorAll('.card');
+    for(var i=0;i<cards.length;i++){
+      var word = cards[i].querySelector('.card-word');
+      var real = cards[i].getAttribute('data-real-word');
+      cards[i].removeAttribute('data-veiled');
+      cards[i].removeAttribute('data-real-word');
+      cards[i].classList.remove('card-blurred');
+      if(word){
+        if(real){ word.textContent = real; }
+        word.classList.remove('veiled-word','blurred-word');
+      }
+    }
+  }
+  var paper = document.querySelector('.scroll-paper');
+  if(paper){ paper.classList.remove('blurred','ruffle'); }
+  if(el.handHint && el.handHint.parentNode){
+    el.handHint.parentNode.classList.remove('ink-mist','water-mist','stone-mist');
+  }
+}
+
+/* ---------- 工具：随机数 / 洗牌 / 取一 ---------- */
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pickOne(arr){ return arr[randInt(0,arr.length-1)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=randInt(0,i); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+/* ============ 音效：Web Audio 纯代码合成，无外部文件、无网络依赖 ============ */
+var audioCtx = null;
+function ensureAudio(){
+  if(state.muted){ return null; }
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx){ return null; }
+    if(!audioCtx){ audioCtx = new Ctx(); }
+    if(audioCtx.state === 'suspended' && audioCtx.resume){ audioCtx.resume(); }
+    return audioCtx;
+  }catch(e){ return null; }   // 浏览器不支持音频时静默降级
+}
+/* 单音合成：支持起止频率、波形与指数衰减 */
+function playTone(freq, delay, dur, type, peak, endFreq){
+  var ctx = ensureAudio();
+  if(!ctx){ return; }
+  try{
+    var t0 = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if(endFreq && endFreq !== freq){ osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur); }
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(peak || 0.1, t0 + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }catch(e){ /* 音频节点异常时不影响游戏 */ }
+}
+/* 轻木鱼 / 纸页声：按钮点击 */
+function sfxClick(){
+  playTone(620,0,0.055,'triangle',0.075,410);
+  playTone(240,0,0.035,'sine',0.045,180);
+}
+/* 清脆古筝 / 磬音：命中 */
+function sfxHit(){
+  playTone(587.33,0,0.34,'triangle',0.072,587.33);
+  playTone(880,0.012,0.28,'sine',0.045,880);
+  playTone(1174.66,0.02,0.22,'sine',0.021,1174.66);
+}
+/* 暴击：叠一声上扬音，较命中音稍亮 */
+function sfxCrit(){
+  playTone(880,0.02,0.22,'sine',0.09,1318.51);
+  playTone(1318.51,0.1,0.24,'triangle',0.08,1567.98);
+}
+/* 低沉短促墨落声：误击 / 超时 */
+function sfxMiss(){
+  playTone(190,0,0.16,'sine',0.19,92);
+  playTone(120,0.02,0.13,'triangle',0.095,70);
+}
+/* 短促收束音：墨怪击败 */
+function sfxDefeat(){
+  playTone(523.25,0,0.11,'triangle',0.09);
+  playTone(659.25,0.08,0.11,'triangle',0.09);
+  playTone(783.99,0.16,0.24,'sine',0.1);
+}
+/* 通关：五声音阶上行小段 */
+function sfxWin(){
+  var notes=[523.25,587.33,659.25,783.99,880,1046.5];
+  for(var i=0;i<notes.length;i++){ playTone(notes[i],i*0.09,0.26,'triangle',0.08); }
+}
+/* 失败：低回下行小段 */
+function sfxLose(){
+  playTone(392,0,0.22,'sine',0.09);
+  playTone(329.63,0.16,0.24,'sine',0.085);
+  playTone(261.63,0.32,0.42,'triangle',0.09,196);
+}
+/* 短噪声合成：剑气破空 / 墨汁炸裂 / 大招冲击，无外部音频文件 */
+function playNoise(dur, peak, cutoff, delay){
+  var ctx = ensureAudio();
+  if(!ctx){ return; }
+  try{
+    var t0 = ctx.currentTime + (delay || 0);
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i=0;i<len;i++){ d[i] = (Math.random()*2-1) * (1 - i/len); }
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = cutoff || 1200;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(peak || 0.04, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+    src.start(t0); src.stop(t0 + dur + 0.01);
+  }catch(e){ /* 音频节点异常时不影响游戏 */ }
+}
+function sfxSlash(){
+  playTone(1800,0,0.16,'triangle',0.045,620);
+  playNoise(0.14,0.032,2600,0);
+}
+function sfxSplat(){
+  playTone(160,0,0.18,'sine',0.06,68);
+  playNoise(0.2,0.038,680,0.02);
+}
+function sfxUlt(){
+  playTone(130.81,0,0.4,'triangle',0.085,65.4);
+  playTone(523.25,0.03,0.35,'triangle',0.055,1046.5);
+  playTone(783.99,0.09,0.3,'sine',0.045,1567.98);
+  playNoise(0.28,0.04,1900,0);
+}
+function loadMuted(){
+  try{ state.muted = localStorage.getItem('shiCi_muted') === '1'; }
+  catch(e){ state.muted = false; }
+}
+function saveMuted(){
+  try{ localStorage.setItem('shiCi_muted', state.muted ? '1' : '0'); }
+  catch(e){ /* 静默忽略 */ }
+}
+function syncMuteUI(){
+  var label = state.muted ? '音效 · 关' : '音效 · 开';
+  setText(el.btnMuteMenu,label);
+  setText(el.btnMuteHud,label);
+  if(el.btnMuteMenu){ el.btnMuteMenu.setAttribute('aria-pressed',state.muted ? 'true' : 'false'); }
+  if(el.btnMuteHud){ el.btnMuteHud.setAttribute('aria-pressed',state.muted ? 'true' : 'false'); }
+}
+function toggleMute(){
+  state.muted = !state.muted;
+  saveMuted();
+  syncMuteUI();
+  if(state.muted){ stopBgm(); }
+  else{ sfxClick(); startBgm(); }
+}
+/* ============ 背景音乐：Web Audio 纯合成，极淡古风五声音阶循环 ============
+   独立低增益总线，主菜单 / 关卡 / 无尽常驻；静音时一并停止；首次点击后启动 */
+var bgmBus = null, bgmTimer = null, bgmStep = 0;
+/* C 宫五声：宫 C / 商 D / 角 E / 徵 G / 羽 A，null 为留白 */
+var BGM_MELODY = [261.63,null,329.63,392,null,440,392,null,329.63,null,293.66,261.63,null,392,null,null];
+function ensureBgmBus(){
+  var ctx = ensureAudio();
+  if(!ctx){ return null; }
+  if(!bgmBus){
+    try{
+      bgmBus = ctx.createGain();
+      bgmBus.gain.value = 0.30;   // 音量较原先提高，仍远低于命中 0.072 / 误击 0.19
+      bgmBus.connect(ctx.destination);
+    }catch(e){ return null; }
+  }
+  return ctx;
+}
+function playBgmNote(freq,dur,peak,type){
+  if(state.muted || !audioCtx || !bgmBus){ return; }
+  try{
+    var t0 = audioCtx.currentTime + 0.02;
+    var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq,t0);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.linearRampToValueAtTime(peak || 0.03,t0+0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    osc.connect(g); g.connect(bgmBus);
+    osc.start(t0); osc.stop(t0+dur+0.03);
+  }catch(e){ /* 音频节点异常时不影响游戏 */ }
+}
+function bgmTick(){
+  if(state.muted || !audioCtx){ return; }
+  var f = BGM_MELODY[bgmStep % BGM_MELODY.length];
+  if(f){ playBgmNote(f,1.05,0.038,'sine'); }
+  if(bgmStep % 8 === 0){ playBgmNote(130.81,2.2,0.024,'triangle'); }
+  bgmStep++;
+}
+function startBgm(){
+  if(state.muted || bgmTimer){ return; }
+  if(!ensureBgmBus() || !bgmBus){ return; }
+  try{ bgmBus.gain.setTargetAtTime(0.30,audioCtx.currentTime,0.03); }catch(e){}
+  bgmTick();
+  bgmTimer = setInterval(bgmTick,640);
+}
+function stopBgm(){
+  if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
+  if(bgmBus && audioCtx){
+    try{ bgmBus.gain.setTargetAtTime(0.0001,audioCtx.currentTime,0.02); }catch(e){}
+  }
+}
+function bindClick(node, handler){
+  if(!node){ return; }
+  node.addEventListener('click',function(){
+    sfxClick();
+    startBgm();   // 浏览器允许后，首次点击任意按钮启动背景音乐
+    if(handler){ handler(); }
+  });
+}
+
+/* ---------- 计时器句柄（统一清理，避免叠加） ---------- */
+var timerId = null;
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+
+/* ---------- 视差滚动与人物动画：全程常驻播放 ----------
+   战斗停步时也不暂停任何动画，setScrolling 仅记录赶路状态；
+   "停步"只体现为节点推进逻辑由战斗流程控制，不改变动画播放状态 */
+function setScrolling(play){
+  state.scrolling = !!play;
+}
+function render(){
+  var hpPct = state.maxHP > 0 ? (state.playerHP / state.maxHP) * 100 : 0;
+  setWidth(el.hpFill,hpPct);
+  setText(el.hpText,Math.max(0,state.playerHP) + '/' + state.maxHP);
+  setText(el.combo,state.combo);
+  if(el.combo){ el.combo.classList.toggle('crit',state.combo >= 8); }
+  setText(el.timer,state.timer);
+  setText(el.location,state.currentLocation);
+  setText(el.progress,state.progress);
+  if(el.monsterHP){
+    el.monsterHP.textContent = (state.monsterName || '墨怪') + ' HP ' + Math.max(0,state.monsterHP) + ' / ' + state.monsterMaxHP;
+  }
+  if(el.timer){
+    var urgent = state.running && state.timer <= 2 && state.timer > 0;
+    if(urgent){ el.timer.classList.add('urgent'); }
+    else{ el.timer.classList.remove('urgent'); }
+  }
+  setText(el.hudLevel,state.level);
+  setWidth(el.expFill,state.expNeed > 0 ? (state.exp / state.expNeed) * 100 : 0);
+  setWidth(el.energyFill,state.energyMax > 0 ? (state.energy / state.energyMax) * 100 : 0);
+  setText(el.hudBrush,state.brush);
+  setText(el.itemBrush,state.brush);
+  if(el.btnUlt){ el.btnUlt.disabled = !(state.running && !state.roundLocked && state.energy >= state.energyMax); }
+  if(el.menuStatus){
+    setText(el.menuStatus,'Lv.' + state.level + ' · 笔墨 ' + state.brush +
+      ' · 诗句 ' + state.unlockedLines.length + ' · 里程 ' + state.bestMileage);
+  }
+  refreshItemButtons();
+}
+
+/* ---------- 笔墨持续消耗道具：静心茶 / 破墨符 / 强记丹 ----------
+   每项每局限 2 次，首次点击进入「再点确认」状态（3 秒自动取消），防误触 */
+var ITEM_DEFS = {
+  tea:      { label:'静心茶', tag:'回血', cost:10, limit:2, btn:'btnItemTea' },
+  talisman: { label:'破墨符', tag:'破法', cost:15, limit:2, btn:'btnItemTalisman' },
+  dan:      { label:'强记丹', tag:'辨扰', cost:8,  limit:2, btn:'btnItemDan' }
+};
+var ITEM_KEYS = ['tea','talisman','dan'];
+var pendingItem = null, pendingItemTimer = null;
+function cancelPendingItem(){
+  if(pendingItemTimer){ clearTimeout(pendingItemTimer); pendingItemTimer = null; }
+  pendingItem = null;
+  refreshItemButtons();
+}
+function clearHint(){
+  if(!el.handBox){ return; }
+  var hinted = el.handBox.querySelectorAll('.card-hinted');
+  for(var i=0;i<hinted.length;i++){ hinted[i].classList.remove('card-hinted'); }
+}
+function hasActiveVeil(){
+  if(!el.handBox){ return false; }
+  var paper = document.querySelector('.scroll-paper');
+  return !!(el.handBox.querySelector('.card[data-veiled]') ||
+    el.handBox.querySelector('.card-blurred') ||
+    (paper && paper.classList.contains('blurred')));
+}
+function itemBlockReason(key){
+  var d = ITEM_DEFS[key];
+  if(!state.running || state.paused || state.roundLocked){ return 'inactive'; }
+  if(!state.itemUsed || (state.itemUsed[key] || 0) >= d.limit){ return 'limit'; }
+  if(state.brush < d.cost){ return 'brush'; }
+  if(key === 'tea' && state.playerHP >= state.maxHP){ return 'full'; }
+  if(key === 'talisman' && !state.monsterSkill && !hasActiveVeil()){ return 'noskill'; }
+  return '';
+}
+function refreshItemButtons(){
+  for(var i=0;i<ITEM_KEYS.length;i++){
+    var key = ITEM_KEYS[i], d = ITEM_DEFS[key], btn = el[d.btn];
+    if(!btn){ continue; }
+    var used = (state.itemUsed && state.itemUsed[key]) || 0;
+    var confirming = (pendingItem === key);
+    btn.disabled = !!itemBlockReason(key) && !confirming;
+    btn.classList.toggle('confirming',confirming);
+    var spans = btn.querySelectorAll('span');
+    if(confirming){
+      setText(spans[0],'再点确认');
+      setText(spans[1],'扣 ' + d.cost + ' · 余 ' + (state.brush - d.cost));
+    }else{
+      setText(spans[0],d.label);
+      setText(spans[1],used >= d.limit ? '本局已尽' : (d.cost + '·' + d.tag + ' 余' + (d.limit - used)));
+    }
+  }
+}
+function clickItem(key){
+  if(itemBlockReason(key)){ cancelPendingItem(); return; }
+  if(pendingItem === key){ cancelPendingItem(); useItem(key); return; }
+  cancelPendingItem();
+  pendingItem = key;
+  pendingItemTimer = setTimeout(cancelPendingItem,3000);
+  refreshItemButtons();
+}
+function useItem(key){
+  var d = ITEM_DEFS[key];
+  if(itemBlockReason(key)){ return; }
+  state.brush -= d.cost;
+  if(!state.itemUsed){ state.itemUsed = {tea:0,talisman:0,dan:0}; }
+  state.itemUsed[key]++;
+  saveProgress();
+  sfxClick();
+  var used = state.itemUsed[key];
+  if(key === 'tea'){
+    var heal = Math.min(25,state.maxHP - state.playerHP);
+    state.playerHP += heal;
+    var s = document.getElementById('scholar'), sp = fxPos(s);
+    fxFloatText(sp.x,sp.y - 72,'+' + heal,true);
+    fxParticles(sp.x,sp.y - 20,'gold',6);
+    showSkillNotice('静心茶｜扣 ' + d.cost + ' 笔墨 · 回复 ' + heal + ' 点 HP（余 ' + state.brush + '，本局 ' + used + '/' + d.limit + '）','ink');
+  }else if(key === 'talisman'){
+    var broken = state.skillName || (state.monsterSkill ? '妖术' : '墨障');
+    restoreVeiledCards();
+    hideSkillNotice();
+    state.monsterSkill = '';
+    state.skillName = '';
+    renderPoem();
+    fxFlash('gold');
+    var m = document.getElementById('monster'), c = fxPos(m ? m.querySelector('.figure') : null);
+    fxParticles(c.x,c.y,monsterParticleKind(),8);
+    showSkillNotice('破墨符｜扣 ' + d.cost + ' 笔墨 · 冲散「' + broken + '」，遮牌与字迹已复原（余 ' + state.brush + '，本局 ' + used + '/' + d.limit + '）','gold');
+  }else{
+    clearHint();
+    var cards = el.handBox ? el.handBox.querySelectorAll('.card') : [];
+    var opts = [];
+    for(var i=0;i<cards.length;i++){
+      var w = cards[i].querySelector('.card-word');
+      if(!cards[i].getAttribute('data-veiled') && w && w.textContent !== state.correctChar){ opts.push(cards[i]); }
+    }
+    if(opts.length){
+      var pick = pickOne(opts), word = pick.querySelector('.card-word');
+      pick.classList.add('card-hinted');
+      showSkillNotice('强记丹｜扣 ' + d.cost + ' 笔墨 · 金框「' + (word ? word.textContent : '') + '」为干扰项，本回合有效（余 ' +
+        state.brush + '，' + used + '/' + d.limit + '）','gold');
+    }else{
+      showSkillNotice('强记丹｜本回合无可辨干扰项','gold');
+    }
+  }
+  render();
+  refreshMenu();
+}
+
+/* ---------- 屏幕切换 ---------- */
+function showScreen(id){
+  if(el.menuScreen){ el.menuScreen.classList.remove('active'); }
+  if(el.gameScreen){ el.gameScreen.classList.remove('active'); }
+  var target = byId(id);
+  if(target){ target.classList.add('active'); }
+}
+function getPoemPool(){
+  var tiers, ch = null;
+  if(state.mode === 'level'){
+    ch = chapterById(state.chapter);
+    tiers = ch.poolTiers;
+  }else{
+    tiers = state.mileage >= 5 ? [2,1] : [1];
+  }
+  var all = getAllPoems();
+  var pool = all.filter(function(p){ return tiers.indexOf(p.tier) >= 0; });
+  // 第二章以 tier2 为主，仅掺入少量经典 tier1（约 13 : 5）
+  if(state.mode === 'level' && state.chapter === 2 && ch.mixTier1Titles){
+    var mix = all.filter(function(p){ return p.tier === 1 && ch.mixTier1Titles.indexOf(p.title) >= 0; });
+    pool = pool.concat(mix);
+  }
+  // 扩展诗卷解锁后，新增名句按 tier 自然进入各章与无尽题池
+  return pool.length ? pool : all;
+}
+function chapterById(id){
+  for(var i=0;i<CHAPTERS.length;i++){ if(CHAPTERS[i].id === id){ return CHAPTERS[i]; } }
+  return CHAPTERS[0];
+}
+/* 按节点 / 波次选定妖怪：关卡固定对应，无尽按里程随机并每 5 程逢大墨魔 */
+function pickMonsterType(name,isBoss){
+  if(isBoss){ return 'boss'; }
+  if(state.mode === 'endless'){
+    if(state.mileage % 5 === 0){ return 'boss'; }
+    var pool = ['ink','scroll','water'];
+    if(state.mileage >= 3){ pool.push('stone'); }
+    if(state.mileage >= 7){ pool.push('stone','scroll','water'); }
+    return pickOne(pool);
+  }
+  return NODE_MONSTER[name] || 'ink';
+}
+function renderMonster(){
+  fxClear();   // 清理上一节点残留特效与角色临时动作
+  var node = document.getElementById('monster');
+  if(!node){ console.warn('[诗词魔法对决] 未找到墨怪容器'); return; }
+  var type = MONSTERS[state.monsterType] ? state.monsterType : 'ink';
+  state.monsterType = type;
+  state.monsterName = MONSTERS[type].name;
+  node.setAttribute('data-monster',type);
+  var fig = node.querySelector('.figure');
+  if(fig){ fig.innerHTML = MONSTERS[type].svg; }
+  else{ console.warn('[诗词魔法对决] 未找到墨怪 SVG 容器'); }
+}
+function enterNode(name, progressText, isBoss){
+  var ch = (state.mode === 'level') ? chapterById(state.chapter) : CHAPTERS[0];
+  state.currentLocation = name;
+  state.progress = progressText;
+  state.isBossNode = !!isBoss;
+  state.monsterType = pickMonsterType(name,!!isBoss);
+  renderMonster();
+  var mileageHP = (state.mode === 'endless') ? Math.min(60,(state.mileage-1)*6) : 0;
+  var nodeHP = (state.mode === 'endless') ? ch.normalHP
+    : ((ch.nodeHP && state.nodeIndex >= 0 && state.nodeIndex < ch.nodeHP.length)
+      ? ch.nodeHP[state.nodeIndex] : (isBoss ? ch.bossHP : ch.normalHP));
+  state.monsterMaxHP = nodeHP + mileageHP;
+  state.monsterHP = state.monsterMaxHP;
+  // 进阶判定：关卡后段或无尽里程≥5；倒计时与技能概率随节点 / 里程逐段收紧
+  state.advanced = (state.mode === 'level')
+    ? (state.nodeIndex >= (ch.id === 2 ? 2 : 3))
+    : (state.mileage >= 5);
+  if(state.mode === 'endless'){
+    state.roundLimit = Math.max(4, 8 - Math.floor((state.mileage - 1) / 2));
+    state.skillPower = 1 + Math.floor(state.mileage / 5);
+    state.skillChance = Math.min(0.85,
+      (state.advanced ? ch.advancedSkillChance : ch.skillChance) +
+      (state.skillPower - 1) * 0.08 + (state.mileage - 1) * 0.02);
+  }else{
+    var nodeShrink = Math.min(3, Math.floor(state.nodeIndex * 3 / 4));
+    state.roundLimit = Math.max(4, ch.timeLimit - nodeShrink);
+    state.skillPower = ch.id === 2 ? 2 : 1;
+    state.skillChance = Math.min(0.85,
+      (state.advanced ? ch.advancedSkillChance : ch.skillChance) + state.nodeIndex * 0.05);
+  }
+  setScrolling(false);   // 停下迎敌（视差与人物动画仍常驻）
+  render();
+  newRound();
+}
+
+/* 墨怪伤害：关卡逐节点 +1，Boss 固定；无尽随里程递增并封顶 */
+function monsterDamage(){
+  if(state.mode === 'endless'){
+    return Math.min(16, 8 + Math.floor((state.mileage - 1) / 2));
+  }
+  var ch = chapterById(state.chapter);
+  var table = (ch.id === 2) ? [10,11,12,13,14] : [8,9,10,11,12];
+  if(state.isBossNode){ return table[table.length - 1]; }
+  return table[Math.min(table.length - 1, Math.max(0, state.nodeIndex))];
+}
+/* 新回合：轮换题型 -> 出题 -> 发手牌 -> 可能触发墨怪技能 -> 起倒计时 */
+function newRound(){
+  stopTimer();
+  state.timer = state.roundLimit;   // 每回合重置倒计时至本节点上限
+  restoreVeiledCards();
+  clearHint();
+  cancelPendingItem();
+  state.roundLocked = false;
+  state.crit = false;
+  state.monsterSkill = '';
+  state.skillName = '';
+  state.skillTone = MONSTER_SKILLS[state.monsterType] ? MONSTER_SKILLS[state.monsterType].tone : 'ink';
+  state.ideaDesc = '';
+  state.ideaCandidates = [];
+
+  // 题型轮换：补字 / 辨错 / 意境三题循环，并保留少量随机变化
+  var TYPES = ['fill','judge','idea'];
+  state.questionType = TYPES[(state.nodeIndex + state.mileage + state.roundSerial) % 3];
+  state.roundSerial = (state.roundSerial || 0) + 1;
+  if(Math.random() < 0.2){ state.questionType = pickOne(TYPES); }
+
+  if(state.questionType === 'idea'){
+    makeIdeaRound();
+  }else{
+    makeTextRound();
+  }
+
+  // 妖怪专属技能：按当前妖怪外形决定技能名、效果与特效色调
+  var ch = (state.mode === 'level') ? chapterById(state.chapter) : CHAPTERS[0];
+  var skillChance = (typeof state.skillChance === 'number') ? state.skillChance
+    : Math.min(0.85, (state.advanced ? ch.advancedSkillChance : ch.skillChance) +
+      (state.mode === 'endless' ? (state.skillPower - 1) * 0.08 : 0));
+  if(Math.random() < skillChance){
+    var sk = MONSTER_SKILLS[state.monsterType] || MONSTER_SKILLS.ink;
+    state.monsterSkill = sk.id;
+    state.skillName = sk.name;
+    state.skillTone = sk.tone;
+  }
+
+  renderPoem();
+  renderHand();
+  applySkill();       // 技能作用于已渲染的手牌
+  render();
+  startTimer();
+}
+function makeTextRound(){
+  var pool = getPoemPool();
+  var poem = pickOne(pool);
+  var line = pickOne(poem.lines);
+  state.currentPoem = { title:poem.title, author:poem.author, line:line };
+
+  // 只从有同音/形近混淆映射的字里挑考察字，保证干扰质量
+  var chars = line.split('');
+  var cand = [];
+  for(var ci=0;ci<chars.length;ci++){
+    if(CONFUSE[chars[ci]]){ cand.push(ci); }
+  }
+  if(cand.length === 0){ for(var cj=0;cj<chars.length;cj++){ cand.push(cj); } }
+  var idx = pickOne(cand);
+  var correct = chars[idx];
+  var wrongPool = CONFUSE[correct] || FILLER;
+  var wrong = pickOne(wrongPool);
+  if(wrong === correct){ wrong = wrongPool[0]; }
+
+  state.wrongChar = wrong;
+  state.wrongIndex = idx;
+  state.ideaDesc = '';
+  state.ideaCandidates = [];
+
+  if(state.questionType === 'judge'){
+    // 辨错题：50% 给出本来正确的句子（须识别"无错"并选 √ 牌）
+    state.isCorrectSentence = Math.random() < 0.5;
+    state.correctChar = state.isCorrectSentence ? '√' : correct;
+  }else{
+    // 补字题：正字即墨团遮盖的字
+    state.isCorrectSentence = false;
+    state.correctChar = correct;
+  }
+  state.hand = makeHand(state.correctChar, correct, wrong, wrongPool);
+}
+
+/* 意境题：给画面描述，手牌固定 3 张诗句卡（1 正 + 2 干扰），不标红、不暴露原句 */
+function makeIdeaRound(){
+  var pool = getPoemPool();
+  var allIdeas = getAllIdeas();
+  var available = allIdeas.filter(function(item){
+    if(pool.some(function(p){ return p.title === item.title; })){ return true; }
+    return extraTitleUnlocked(item.title);
+  });
+  var idea = pickOne(available.length ? available : allIdeas);
+  var allPoems = getAllPoems();
+  var poem = null;
+  for(var i=0;i<allPoems.length;i++){
+    if(allPoems[i].title === idea.title && allPoems[i].lines.indexOf(idea.line) >= 0){ poem = allPoems[i]; break; }
+  }
+  if(!poem){ poem = allPoems[0]; idea = allIdeas[0]; }
+
+  state.currentPoem = { title:poem.title, author:poem.author, line:idea.line };
+  state.ideaDesc = idea.desc;
+  state.correctChar = idea.line;
+  state.isCorrectSentence = false;
+  state.wrongChar = '';
+  state.wrongIndex = -1;
+
+  // 干扰诗句：优先「不同诗篇 + 同字数」，避免同篇其他句一眼暴露；固定取 2 句
+  var sameLenDiff = [], otherLenDiff = [], samePoem = [];
+  for(var pi=0;pi<allPoems.length;pi++){
+    for(var li=0;li<allPoems[pi].lines.length;li++){
+      var candLine = allPoems[pi].lines[li];
+      if(candLine === idea.line || candLine.indexOf(idea.line) >= 0 || idea.line.indexOf(candLine) >= 0){ continue; }
+      var entry = { title:allPoems[pi].title, line:candLine };
+      if(allPoems[pi].title === idea.title){ samePoem.push(entry); }
+      else if(candLine.length === idea.line.length){ sameLenDiff.push(entry); }
+      else{ otherLenDiff.push(entry); }
+    }
+  }
+  var pools = [shuffle(sameLenDiff), shuffle(otherLenDiff), shuffle(samePoem)];
+  var distractors = [], usedLines = {};
+  usedLines[idea.line] = true;
+  for(var p=0;p<pools.length && distractors.length<2;p++){
+    for(var q=0;q<pools[p].length && distractors.length<2;q++){
+      var c = pools[p][q];
+      if(!usedLines[c.line]){ usedLines[c.line] = true; distractors.push(c.line); }
+    }
+  }
+  var cards = [idea.line].concat(distractors);
+  state.ideaCandidates = shuffle(cards);
+  state.hand = state.ideaCandidates.slice();
+}
+
+/* 渲染卷轴：只显示当前一句，绝不给正确答案标红或标位置
+   补字题：缺字处以墨团 ■ 遮盖（唯一变化）
+   辨错题：给出完整一句（不遮盖、不标红），错句用同音/形近错字替换；
+           语序颠倒技能仅作用于辨错题，与墨团遮字永不同框 */
+function renderPoem(){
+  if(!el.poemLine || !state.currentPoem){ return; }
+  var p = state.currentPoem;
+  var chars = p.line.split('');
+
+  // 辨错题-错句：把错字替换进句子（不标红）；补字题：用墨团遮盖
+  if(state.questionType === 'judge' && !state.isCorrectSentence){
+    chars[state.wrongIndex] = state.wrongChar;
+  }
+
+  // 颠倒语序技能：仅颠倒显示顺序，判定不变；墨团位置同步镜像，避免错位
+  var reversed = isReverseActive();
+  var display = reversed ? chars.slice().reverse() : chars.slice();
+
+  var frag = document.createDocumentFragment();
+  // 题目标签 + 技能提示（提示与手牌中的 √ 严格一致）
+  var tag = document.createElement('span');
+  tag.className = 'qtag';
+  if(state.questionType === 'idea'){
+    tag.textContent = '【意境 · 依画面选诗句】凭诗意选出对应一句';
+  }else{
+    var tagName = state.questionType === 'fill' ? '补字' : '辨错';
+    var hint = (state.questionType === 'judge')
+      ? '无误选√，有误选正字'
+      : '墨团处补正字';
+    tag.textContent = '【' + tagName + '·《' + p.title + '》' + p.author + '】' + hint;
+  }
+  frag.appendChild(tag);
+  if(reversed){
+    var sk = document.createElement('span');
+    sk.className = 'skill-tag';
+    sk.textContent = (state.monsterName || '墨怪') + '施法·' + (state.skillName || '颠倒语序') + '（字序颠倒，请核对用字）';
+    frag.appendChild(sk);
+  }else if(state.monsterSkill === 'blur' || state.monsterSkill === 'mix'){
+    var sk2 = document.createElement('span');
+    sk2.className = 'skill-tag';
+    sk2.textContent = (state.monsterName || '墨怪') + '施法·' + (state.skillName || '水流遮字') + '（水雾暂遮字迹）';
+    frag.appendChild(sk2);
+  }
+  frag.appendChild(document.createElement('br'));
+
+  if(state.questionType === 'idea'){
+    var desc = document.createElement('span');
+    desc.className = 'idea-text';
+    desc.textContent = state.ideaDesc || '请根据诗意作答';
+    frag.appendChild(desc);
+  }else{
+    var blobIndex = reversed ? (display.length - 1 - state.wrongIndex) : state.wrongIndex;
+    for(var i=0;i<display.length;i++){
+      var span = document.createElement('span');
+      if(state.questionType === 'fill' && i === blobIndex){
+        span.className = 'ink-blob';
+        span.textContent = '■';       // 墨团遮盖，不给答案
+      }else{
+        span.textContent = display[i];
+      }
+      frag.appendChild(span);
+    }
+  }
+  el.poemLine.innerHTML = '';
+  el.poemLine.appendChild(frag);
+  if(el.handHint){
+    el.handHint.textContent = (state.questionType === 'idea')
+      ? '意境题：从诗句卡中选出与画面相符的一句'
+      : (state.questionType === 'judge'
+          ? '辨错题：无误选√，有误选正字'
+          : '补字题：墨团处补正字 · 命中蓄满能量可放「诗成」');
+  }
+}
+function makeHand(answer, baseChar, wrong, wrongPool){
+  var cards = [answer];
+  // 辨错题必含 √ 牌：无论原句是否有误都提供，防止提示无 √ 或由 √ 反推答案
+  if(state.questionType === 'judge' && cards.indexOf('√') < 0){ cards.push('√'); }
+  // 干扰字优先来自同一混淆池（同音/形近/诗意相近）
+  var conf = shuffle(wrongPool).filter(function(c){ return c !== answer && c !== baseChar && c !== '√'; });
+  // 辨错-错句：把卷轴上那个错字也放入手牌，增强迷惑
+  if(state.questionType === 'judge' && !state.isCorrectSentence && wrong !== answer && conf.indexOf(wrong) < 0){
+    conf.unshift(wrong);
+  }
+  for(var i=0;i<conf.length && cards.length<5;i++){
+    if(cards.indexOf(conf[i]) < 0){ cards.push(conf[i]); }
+  }
+  // 意象字补足（非虚词，仍可能被误认）
+  var filler = shuffle(FILLER);
+  var fi = 0;
+  var total = randInt(4,6);
+  while(cards.length < total && fi < filler.length){
+    var f = filler[fi++];
+    if(f !== answer && f !== '√' && cards.indexOf(f) < 0){ cards.push(f); }
+  }
+  return shuffle(cards);
+}
+
+/* ---------- 妖怪差异化技能：能力、提示文案与粒子色调均随外形变化 ----------
+   veil 墨染手牌 / reverse 颠倒语序 / blur 水流遮字 / seal 落石封字 / mix 大墨魔混合技
+   所有遮封模糊 2.5 秒自然消散，「诗成」可立即破去；遮牌/封牌至少保留 2 张可点 */
+function applySkill(){
+  var sk = state.monsterSkill;
+  if(!sk){ return; }
+  var name = state.monsterName || '墨怪';
+  var skillName = state.skillName || '施法';
+  var tone = state.skillTone || 'ink';
+  var paper = document.querySelector('.scroll-paper');
+  var mFig = document.getElementById('monster');
+  var fig = mFig ? mFig.querySelector('.figure') : null;
+  fxMonsterCast();
+  fxPulseClass(fig,'cast-shake',460);
+  var allCards = el.handBox ? el.handBox.querySelectorAll('.card') : [];
+  var candidates = [];
+  for(var ci=0;ci<allCards.length;ci++){ candidates.push(allCards[ci]); }
+  var power = state.skillPower || 1;
+
+  function sealCards(count, mode){
+    var limit = Math.max(1,candidates.length - 2);
+    var n = Math.min(count,limit,candidates.length);
+    var picked = shuffle(candidates).slice(0,n);
+    for(var i=0;i<picked.length;i++){
+      (function(card){
+        var word = card.querySelector('.card-word');
+        if(!word){ return; }
+        var real = word.textContent;
+        if(mode === 'blur'){
+          card.classList.add('card-blurred');
+          veilTimers.push(setTimeout(function(){
+            if(card.parentNode){ card.classList.remove('card-blurred'); }
+          },VEIL_DURATION));
+          return;
+        }
+        var isStone = (mode === 'seal');
+        card.setAttribute('data-veiled',isStone ? 'stone' : 'ink');
+        card.setAttribute('data-real-word',real);
+        word.textContent = isStone ? '封' : '■';
+        word.classList.add('veiled-word');
+        veilTimers.push(setTimeout(function(){
+          if(card.parentNode){
+            card.removeAttribute('data-veiled');
+            card.removeAttribute('data-real-word');
+            word.textContent = real;
+            word.classList.remove('veiled-word');
+          }
+        },VEIL_DURATION));
+      })(picked[i]);
+    }
+  }
+
+  if(sk === 'reverse' || (sk === 'mix' && isReverseActive())){
+    if(paper){ fxPulseClass(paper,'ruffle',460); }
+    showSkillNotice(name + '·' + skillName + '｜卷轴字序颠倒，请依显示的字序辨析（2.5 秒后复原，诗成可破）',tone);
+    if(sk === 'mix'){ sealCards(Math.min(3,1 + power),'ink'); fxInkMist('ink'); }
+    return;
+  }
+  if(sk === 'blur' || (sk === 'mix' && state.questionType === 'idea')){
+    fxInkMist('water');
+    if(paper){ paper.classList.add('blurred'); veilTimers.push(setTimeout(function(){
+      if(paper){ paper.classList.remove('blurred'); }
+    },VEIL_DURATION)); }
+    sealCards(Math.min(3,2 + (power > 1 ? 1 : 0)),'blur');
+    showSkillNotice(name + '·' + skillName + '｜水雾暂遮卷轴与手牌字迹（2.5 秒自然消散，诗成可破）',tone);
+    return;
+  }
+  if(sk === 'seal'){
+    fxInkMist('stone');
+    fxShake(false);
+    sealCards(Math.min(2,1 + (power > 2 ? 1 : 0)),'seal');
+    showSkillNotice(name + '·' + skillName + '｜碎石封住 1~2 张手牌（2.5 秒后石印崩解，诗成可破）',tone);
+    return;
+  }
+  // veil：小墨妖墨染手牌
+  fxInkMist('ink');
+  sealCards(Math.min(3,1 + power),'ink');
+  showSkillNotice(name + '·' + skillName + '｜墨汁遮住手牌（2.5 秒自然消散，诗成可破）',tone);
+}
+
+/* 渲染手牌：动态生成字牌/诗句卡并绑定点击；被墨汁遮住的牌不可点 */
+function renderHand(){
+  if(!el.handBox){ return; }
+  el.handBox.innerHTML = '';
+  var isIdea = state.questionType === 'idea';
+  var scrollable = state.hand.length > 6;
+  if(scrollable){ el.handBox.classList.add('scrollable'); el.handBox.scrollLeft = 0; }
+  else{ el.handBox.classList.remove('scrollable'); }
+  for(var i=0;i<state.hand.length;i++){
+    (function(ch,idx){
+      var card = document.createElement('div');
+      card.className = isIdea ? 'card idea-card' : 'card';
+      card.setAttribute('role','button');
+      card.setAttribute('tabindex','0');
+      var word = document.createElement('span');
+      word.className = 'card-word';
+      word.textContent = ch;
+      var tag = document.createElement('span');
+      tag.className = 'card-tag';
+      tag.textContent = (isIdea ? '诗句 ' : '字牌 ') + (idx+1<10?'0'+(idx+1):idx+1);
+      card.appendChild(word);
+      card.appendChild(tag);
+      // 按下即刻反馈（鼠标与触屏统一，避免等待 click 的延迟）
+      var press = function(){ if(!card.getAttribute('data-veiled')){ card.classList.add('pressed'); } };
+      var release = function(){ card.classList.remove('pressed'); };
+      card.addEventListener('pointerdown',press,{passive:true});
+      card.addEventListener('pointerup',release,{passive:true});
+      card.addEventListener('pointercancel',release,{passive:true});
+      card.addEventListener('pointerleave',release,{passive:true});
+      card.addEventListener('click',function(){
+        release();
+        if(card.getAttribute('data-veiled')){ return; }  // 遮牌/封牌期间禁点
+        onCardClick(card,ch);
+      });
+      el.handBox.appendChild(card);
+    })(state.hand[i],i);
+  }
+  if(el.handHint && scrollable){
+    el.handHint.textContent += ' · 左右滑动选牌';
+  }
+}
+function startTimer(){
+  stopTimer();
+  timerId = setInterval(function(){
+    if(!state.running || state.roundLocked){ return; }
+    state.timer--;
+    render();
+    if(state.timer <= 0){
+      stopTimer();
+      onTimeout();
+    }
+  },1000);
+}
+
+/* ---------- 成长：经验 / 升级 / 能量 / 已录诗句 ---------- */
+function gainProgress(baseExp, noEnergy){
+  var exp = baseExp + (state.crit ? 5 : 0);
+  state.exp += exp;
+  if(!noEnergy){ state.energy = Math.min(state.energyMax, state.energy + state.energyGain); }
+  if(state.currentPoem){
+    var key = state.currentPoem.title + '|' + state.currentPoem.line;
+    if(state.unlockedLines.indexOf(key) < 0){ state.unlockedLines.push(key); }
+  }
+  while(state.exp >= state.expNeed){
+    state.exp -= state.expNeed;
+    state.level++;
+    state.expNeed = 60 + (state.level - 1) * 30;
+    state.maxHP = Math.min(MAX_HP_CAP, state.maxHP + MAX_HP_PER_LEVEL);
+    state.playerHP = Math.min(state.maxHP, state.playerHP + 20);
+    state.energyGain = Math.min(16, state.energyGain + 1);
+  }
+  saveProgress();
+}
+
+/* ---------- 错误复盘：记录本局答错 / 超时的题目（最近 10 条） ---------- */
+function recordMistake(reason, chosen){
+  var p = state.currentPoem;
+  if(!p){ return; }
+  var typeName = state.questionType === 'fill' ? '补字' : (state.questionType === 'judge' ? '辨错' : '意境');
+  var correctText = (state.questionType === 'judge' && state.isCorrectSentence)
+    ? '原句无误（应选 √）'
+    : (state.questionType === 'judge' ? '正字「' + state.correctChar + '」' : '「' + state.correctChar + '」');
+  state.mistakes.push({
+    title:p.title, author:p.author, line:p.line,
+    type:typeName, correct:correctText,
+    chosen:chosen || '未作答', reason:reason
+  });
+  if(state.mistakes.length > 10){ state.mistakes = state.mistakes.slice(-10); }
+}
+function fillReviewList(listEl, mistakes){
+  if(!listEl){ return; }
+  listEl.innerHTML = '';
+  for(var i=0;i<mistakes.length;i++){
+    var m = mistakes[i];
+    var li = document.createElement('li');
+    li.textContent = '《' + m.title + '》' + m.author + ' · ' + m.type + ' · ' + m.reason +
+      '｜原句「' + m.line + '」｜正解 ' + m.correct + '｜你选「' + m.chosen + '」';
+    listEl.appendChild(li);
+  }
+}
+function renderReview(){
+  if(!el.reviewBox || !el.reviewList){ return; }
+  el.reviewList.innerHTML = '';
+  if(!state.mistakes.length){ el.reviewBox.hidden = true; return; }
+  el.reviewBox.hidden = false;
+  fillReviewList(el.reviewList,state.mistakes);
+}
+function onCardClick(card, ch){
+  if(!state.running || state.paused || state.roundLocked){ return; }
+  state.roundLocked = true;   // 结算期间锁住，防连点
+  stopTimer();
+  if(ch === state.correctChar){
+    // 命中：先加连击，连击≥8 触发暴击伤害翻倍
+    state.combo++;
+    state.crit = state.combo >= 8;
+    var dmg = state.crit ? 20 : 10;
+    state.monsterHP = Math.max(0,state.monsterHP - dmg);
+    state.bestCombo = Math.max(state.bestCombo,state.combo);
+    gainProgress(state.questionType === 'idea' ? 20 : 15);
+    render();
+    playHit(card);
+    sfxSlash(); sfxHit(); sfxSplat();
+    if(state.crit){ sfxCrit(); }
+    fxSlash(card);
+    fxMonsterHit(state.crit);
+    setTimeout(function(){
+      if(!state.running){ return; }
+      if(state.monsterHP <= 0){ defeatMonster(); }
+      else{ newRound(); }
+    },520);
+  }else{
+    // 误击：玩家按节点扣血，连击清零，墨怪小幅回血 +3（不超过满血）
+    var hurt = monsterDamage();
+    recordMistake('误击',ch);
+    state.playerHP = Math.max(0,state.playerHP - hurt);
+    state.combo = 0;
+    state.monsterHP = Math.min(state.monsterMaxHP, state.monsterHP + 3);
+    render();
+    playMiss(card);
+    sfxMiss(); sfxSplat();
+    fxMonsterLunge(hurt);
+    setTimeout(function(){
+      if(!state.running){ return; }
+      if(state.playerHP <= 0){ gameOver(); }
+      else{ newRound(); }
+    },520);
+  }
+}
+
+/* ---------- 「诗成」大招：破去墨怪施法并恢复手牌；普通怪 60% 最大生命重创，Boss 固定 60 ---------- */
+function castUlt(){
+  if(!state.running || state.paused || state.roundLocked || state.energy < state.energyMax){ return; }
+  state.roundLocked = true;
+  stopTimer();
+  state.energy = 0;   // 唯一一处能量清零，先清零再结算经验，避免能量条闪动
+  restoreVeiledCards();
+  hideSkillNotice();
+  state.monsterSkill = '';
+  state.skillName = '';
+  renderPoem();         // 破去语序颠倒 / 水雾模糊，恢复卷轴原貌
+  state.crit = false;   // 大招不计入连击暴击
+  var ultDmg = state.isBossNode ? 60 : Math.round(state.monsterMaxHP * 0.6);
+  state.monsterHP = Math.max(0, state.monsterHP - ultDmg);
+  gainProgress(20,true);   // 经验照加，大招本身不再回充能量
+  sfxUlt(); sfxHit(); sfxCrit(); sfxSplat();
+  fxBeam(); fxFlash('gold'); fxShake(true);
+  var mEl = document.getElementById('monster');
+  var mFig = mEl ? mEl.querySelector('.figure') : null;
+  var mc = fxPos(mFig);
+  fxParticles(mc.x,mc.y,monsterParticleKind(),12);
+  if(mFig){ mFig.classList.remove('hit','lunge','cast','cast-shake','boss-knock','defeated'); }
+  fxPulseClass(mFig,'boss-knock',460);
+  fxFloatText(mc.x,mc.y - 58,'-' + ultDmg,true);
+  showSkillNotice('诗成破法｜' + (state.monsterName || '墨怪') + '施法尽散，受 ' + ultDmg + ' 点重创','gold');
+  render();
+  setTimeout(function(){
+    if(!state.running){ return; }
+    if(state.monsterHP <= 0){ defeatMonster(); }
+    else{ newRound(); }
+  },520);
+}
+
+/* 超时：玩家扣血、连击清零、墨怪回血，进入下一回合 */
+function onTimeout(){
+  if(!state.running || state.paused || state.roundLocked){ return; }
+  state.roundLocked = true;
+  var hurt = monsterDamage();
+  recordMistake('超时','超时未答');
+  state.playerHP = Math.max(0,state.playerHP - hurt);
+  state.combo = 0;
+  state.monsterHP = Math.min(state.monsterMaxHP, state.monsterHP + 3);
+  render();
+  sfxMiss(); sfxSplat();
+  fxMonsterLunge(hurt);
+  setTimeout(function(){
+    if(!state.running){ return; }
+    if(state.playerHP <= 0){ gameOver(); }
+    else{ newRound(); }
+  },520);
+}
+
+/* ---------- 战斗特效：纯 CSS 动画 + 少量 DOM，粒子≤12、动画≤0.6s ---------- */
+function fxPulseClass(node, cls, ms, keep){
+  if(!node){ return; }
+  node.classList.remove(cls);
+  void node.getBoundingClientRect().width;   // 重排以重启动画
+  node.classList.add(cls);
+  if(!keep && ms){
+    setTimeout(function(){ if(node){ node.classList.remove(cls); } }, ms);
+  }
+}
+function fxPos(node){
+  var lr = el.fxLayer ? el.fxLayer.getBoundingClientRect() : null;
+  if(!lr){ return {x:window.innerWidth/2,y:window.innerHeight/2}; }
+  if(!node){ return {x:lr.width/2,y:lr.height/2}; }
+  var r = node.getBoundingClientRect();
+  return { x:r.left + r.width/2 - lr.left, y:r.top + r.height/2 - lr.top };
+}
+function fxShake(hard){
+  if(!el.gameScreen){ return; }
+  el.gameScreen.classList.remove('shake','shake-hard');
+  void el.gameScreen.getBoundingClientRect().width;
+  fxPulseClass(el.gameScreen,hard ? 'shake-hard' : 'shake',hard ? 360 : 260);
+}
+function fxFlash(kind){
+  if(!el.fxFlash){ return; }
+  el.fxFlash.className = 'fx-flash';
+  void el.fxFlash.getBoundingClientRect().width;
+  fxPulseClass(el.fxFlash,kind,kind === 'gold' ? 510 : 460);
+}
+function fxFloatText(x,y,text,crit){
+  if(!el.fxDmg){ return; }
+  var s = document.createElement('span');
+  s.textContent = text;
+  if(crit){ s.className = 'gold'; }
+  s.style.left = Math.round(x) + 'px';
+  s.style.top = Math.round(y) + 'px';
+  el.fxDmg.appendChild(s);
+  setTimeout(function(){ if(s.parentNode){ s.parentNode.removeChild(s); } },620);
+}
+function fxParticles(x,y,kind,count){
+  if(!el.fxParticles){ return; }
+  count = Math.min(12,Math.max(1,count || 8));
+  // 单屏粒子总量恒 ≤12：超出时移除最早生成的粒子
+  var room = 12 - count;
+  var olds = el.fxParticles.querySelectorAll('.fx-p');
+  while(olds.length > room){
+    el.fxParticles.removeChild(olds[0]);
+    olds = el.fxParticles.querySelectorAll('.fx-p');
+  }
+  for(var i=0;i<count;i++){
+    (function(k){
+      var p = document.createElement('span');
+      var suffix = kind === 'gold' ? ' goldp'
+        : (kind === 'water' ? ' waterp'
+        : (kind === 'stone' ? ' stonep'
+        : (kind === 'paper' ? ' paperp' : '')));
+      p.className = 'fx-p' + suffix;
+      var ang = (Math.PI*2*k)/count + (Math.random()-0.5)*0.5;
+      var dist = randInt(26,68);
+      var dx = Math.round(Math.cos(ang)*dist);
+      var dy = (kind === 'gold') ? Math.abs(Math.round(Math.sin(ang)*dist)) + randInt(20,56) : Math.round(Math.sin(ang)*dist);
+      p.style.left = Math.round(x + (Math.random()-0.5)*24) + 'px';
+      p.style.top = Math.round(y + (Math.random()-0.5)*18) + 'px';
+      p.style.setProperty('--dx',dx + 'px');
+      p.style.setProperty('--dy',dy + 'px');
+      p.style.setProperty('--sz',randInt(4,9) + 'px');
+      el.fxParticles.appendChild(p);
+      setTimeout(function(){ if(p.parentNode){ p.parentNode.removeChild(p); } },620);
+    })(i);
+  }
+}
+function fxSlash(card){
+  if(!el.fxSlash || !el.fxLayer){ return; }
+  var m = document.getElementById('monster');
+  var from = fxPos(card || document.getElementById('hand-container'));
+  var to = fxPos(m ? m.querySelector('.figure') : null);
+  var ang = Math.atan2(to.y - from.y,to.x - from.x) * 180 / Math.PI;
+  var s = el.fxSlash;
+  s.className = 'fx-slash';
+  void s.getBoundingClientRect().width;
+  s.style.setProperty('--sx',(from.x - 16) + 'px');
+  s.style.setProperty('--sy',(from.y - 5) + 'px');
+  s.style.setProperty('--ex',(to.x - 56) + 'px');
+  s.style.setProperty('--ey',(to.y - 5) + 'px');
+  s.style.setProperty('--ang',ang.toFixed(1) + 'deg');
+  fxPulseClass(s,'run',360);
+}
+function fxBeam(){
+  if(!el.fxBeam){ return; }
+  fxPulseClass(el.fxBeam,'run',560);
+}
+function fxMonsterHit(crit){
+  var m = document.getElementById('monster');
+  if(!m){ return; }
+  var fig = m.querySelector('.figure'), c = fxPos(fig);
+  fxPulseClass(fig,'hit',410);
+  fxParticles(c.x,c.y,monsterParticleKind(),crit ? 12 : randInt(8,10));
+  fxFloatText(c.x,c.y - 58,crit ? '-20' : '-10',crit);
+  fxShake(!!crit);
+  fxPulseClass(document.getElementById('scholar'),'attack',360);
+}
+function fxMonsterLunge(dmg){
+  var m = document.getElementById('monster');
+  if(!m){ return; }
+  fxPulseClass(m.querySelector('.figure'),'lunge',460);
+  var s = document.getElementById('scholar'), sp = fxPos(s);
+  fxPulseClass(s,'hurt',460);
+  fxFlash('red');
+  fxShake(true);
+  fxFloatText(sp.x,sp.y - 72,'-' + (dmg || 12),false);
+  fxParticles(sp.x + 10,sp.y - 20,monsterParticleKind(),6);
+}
+function fxMonsterCast(){
+  var m = document.getElementById('monster');
+  if(!m){ return; }
+  var fig = m.querySelector('.figure');
+  fxPulseClass(fig,'cast',430);
+  var c = fxPos(fig);
+  fxParticles(c.x,c.y - 16,monsterParticleKind(),3);
+}
+function fxMonsterDefeat(){
+  var m = document.getElementById('monster');
+  if(!m){ return; }
+  var fig = m.querySelector('.figure'), c = fxPos(fig);
+  if(fig && !fig.classList.contains('defeated')){
+    fig.classList.remove('hit','lunge','cast','boss-knock');
+    fxPulseClass(fig,'defeated',0,true);   // 保持消散至下一节点重建 SVG
+    fxParticles(c.x,c.y,monsterParticleKind(),8);
+  }
+  fxParticles(c.x,c.y - 8,'gold',4);
+}
+function fxClear(){
+  if(el.gameScreen){ el.gameScreen.classList.remove('shake','shake-hard'); }
+  if(el.fxFlash){ el.fxFlash.className = 'fx-flash'; }
+  if(el.fxSlash){ el.fxSlash.className = 'fx-slash'; }
+  if(el.fxBeam){ el.fxBeam.className = 'fx-beam'; }
+  if(el.fxDmg){ el.fxDmg.innerHTML = ''; }
+  if(el.fxParticles){ el.fxParticles.innerHTML = ''; }
+  hideSkillNotice();
+  if(el.handHint && el.handHint.parentNode){ el.handHint.parentNode.classList.remove('ink-mist','water-mist','stone-mist'); }
+  var m = document.getElementById('monster'), s = document.getElementById('scholar');
+  if(m){ var f = m.querySelector('.figure'); if(f){ f.setAttribute('class','figure'); } }
+  if(s){ s.className = 'actor scholar'; }
+}
+function playHit(card){
+  if(card){ card.classList.add('card-hit'); }
+}
+function playMiss(card){
+  if(card){ card.classList.add('card-miss'); }
+}
+function defeatMonster(){
+  setScrolling(true);   // 继续赶路
+  sfxDefeat(); sfxSplat();
+  fxMonsterDefeat();
+  setTimeout(function(){
+    if(!state.running){ return; }
+    if(state.mode === 'level'){
+      var ch = chapterById(state.chapter);
+      var next = state.nodeIndex + 1;
+      if(next >= ch.nodes.length){ clearChapter(); return; }
+      state.nodeIndex = next;
+      enterNode(ch.nodes[next], (next+1)+' / '+ch.nodes.length, next===ch.nodes.length-1);
+    }else{
+      // 无尽模式：随机节点、难度递增、里程 +1；每 5 程奖励笔墨
+      state.mileage++;
+      state.bestMileage = Math.max(state.bestMileage,state.mileage);
+      if(state.mileage % 5 === 0){
+        var rewardTier = Math.min(2, Math.floor(state.mileage / 5) - 1);
+        state.brush += [10,12,15][rewardTier];
+      }
+      saveProgress();
+      var name = pickOne(CHAPTERS[0].nodes.slice(0,4));
+      enterNode(name, '第 '+state.mileage+' 程', false);
+    }
+  },700);
+}
+
+/* ---------- 结果层：通关 / 失败 ---------- */
+function showResult(title, desc, options){
+  stopTimer();
+  state.running = false;
+  setScrolling(false);
+  options = options || {};
+  setText(el.resultTitle,title);
+  setText(el.resultDesc,desc);
+  if(el.btnNextChapter){ el.btnNextChapter.hidden = !options.nextChapter; }
+  if(el.btnResultEndless){ el.btnResultEndless.hidden = !options.endless; }
+  snapshotMistakes();   // 结算前留存本局错题，供主菜单「错题本」查看
+  var canRevive = !!options.canRevive && state.brush >= 20 && !state.reviveUsed;
+  if(el.btnRevive){
+    el.btnRevive.hidden = !canRevive;
+    setText(el.btnReviveSub,'消耗 20 笔墨 · 余 ' + state.brush);
+  }
+  renderReview();
+  if(el.resultMask){ el.resultMask.hidden = false; }
+  render();
+}
+function clearChapter(){
+  var ch = chapterById(state.chapter);
+  state.brush += ch.brushReward;
+  if(state.chapter >= state.chaptersCleared){ state.chaptersCleared = state.chapter; }
+  saveProgress();
+  var hasNext = state.chapter < CHAPTERS.length;
+  var title = ch.clearTitle || ('第' + (ch.id === 1 ? '一' : '二') + '章通关');
+  var desc = ch.name + '：书生连破五关，终至考场！本章奖励笔墨 +' + ch.brushReward +
+    '（现有 ' + state.brush + '），等级 Lv.' + state.level + '，最高连击 ' + state.bestCombo + '。';
+  showResult(title,desc,{ nextChapter:hasNext, endless:!hasNext });
+  sfxWin();
+}
+function gameOver(){
+  recordLeaderboard();
+  var desc = state.mode === 'level'
+    ? '墨怪力胜，书生血尽。止步于「'+state.currentLocation+'」，再整行装吧。'
+    : '赶考途中力竭，行至第 '+state.mileage+' 程。最高里程 '+state.bestMileage+'，最高连击 '+state.bestCombo+'。';
+  showResult('赶考失败',desc,{ canRevive:true });
+  sfxLose();
+}
+function hideResult(){
+  if(el.resultMask){ el.resultMask.hidden = true; }
+  if(el.btnNextChapter){ el.btnNextChapter.hidden = true; }
+  if(el.btnResultEndless){ el.btnResultEndless.hidden = true; }
+  if(el.btnRevive){ el.btnRevive.hidden = true; }
+  state.mistakes = [];   // 结算展示复盘后清空，避免跨局/无尽下一程残留
+}
+function revive(){
+  if(state.brush < 20 || state.reviveUsed || state.running){ return; }
+  state.brush -= 20;
+  state.reviveUsed = true;
+  state.playerHP = Math.max(1,Math.round(state.maxHP * 0.6));
+  state.roundLocked = false;
+  saveProgress();
+  hideResult();
+  state.running = true;
+  setScrolling(false);
+  render();
+  newRound();
+}
+
+/* ---------- 本地排行榜：无尽前 10 ---------- */
+function recordLeaderboard(){
+  if(state.mode !== 'endless' || state.mileage <= 0){ return; }
+  state.leaderboard.push({
+    mileage:state.mileage,
+    combo:state.bestCombo,
+    level:state.level
+  });
+  state.leaderboard.sort(function(a,b){
+    return (b.mileage - a.mileage) || (b.combo - a.combo);
+  });
+  state.leaderboard = state.leaderboard.slice(0,10);
+  saveProgress();
+}
+function renderRanking(){
+  if(!el.rankList){ return; }
+  el.rankList.innerHTML = '';
+  if(!state.leaderboard.length){
+    var empty = document.createElement('li');
+    empty.className = 'rank-empty';
+    empty.textContent = '暂无记录，去无尽模式赶考吧';
+    el.rankList.appendChild(empty);
+    return;
+  }
+  for(var i=0;i<state.leaderboard.length;i++){
+    var r = state.leaderboard[i];
+    var li = document.createElement('li');
+    var left = document.createElement('span');
+    left.textContent = '第 ' + (i+1) + ' 名 · 第 ' + r.mileage + ' 程';
+    var right = document.createElement('span');
+    right.textContent = '连击 ' + (r.combo || 0) + ' · Lv.' + (r.level || 1);
+    li.appendChild(left);
+    li.appendChild(right);
+    el.rankList.appendChild(li);
+  }
+}
+/* 书斋二级面板：主菜单只保留 5 个入口，错题/诗句/榜单/诗卷统一从书斋进入 */
+var overlayFromStudy = false;
+function showStudy(){
+  overlayFromStudy = false;
+  if(el.studyOverlay){ el.studyOverlay.hidden = false; }
+}
+function hideStudy(){
+  overlayFromStudy = false;
+  bookFromPause = false;
+  bookFromStudy = false;
+  if(el.studyOverlay){ el.studyOverlay.hidden = true; }
+  if(el.libraryOverlay){ el.libraryOverlay.hidden = true; }
+}
+function showRanking(fromStudy){
+  if(fromStudy){ overlayFromStudy = true; if(el.studyOverlay){ el.studyOverlay.hidden = true; } }
+  renderRanking();
+  if(el.rankOverlay){ el.rankOverlay.hidden = false; }
+}
+function hideRanking(){
+  if(el.rankOverlay){ el.rankOverlay.hidden = true; }
+  if(overlayFromStudy){ showStudy(); }
+}
+function showHelp(){ if(el.helpOverlay){ el.helpOverlay.hidden = false; } }
+function hideHelp(){ if(el.helpOverlay){ el.helpOverlay.hidden = true; } }
+/* ---------- 对局内返回：二段确认暂停 ---------- */
+function openPause(){
+  if(!state.running || state.paused || state.roundLocked){ return; }
+  cancelPendingItem();
+  state.paused = true;
+  stopTimer();
+  if(el.pauseOverlay){ el.pauseOverlay.hidden = false; }
+}
+function hidePause(){
+  state.paused = false;
+  if(el.pauseOverlay){ el.pauseOverlay.hidden = true; }
+}
+function resumeGame(){
+  hidePause();
+  if(state.running){ startTimer(); }   // 保留并恢复当前回合计时
+}
+function snapshotMistakes(){
+  if(state.mistakes.length){
+    state.lastMistakes = state.mistakes.slice(-10);
+    saveProgress();
+  }
+}
+/* ---------- 错题本 / 已录诗句查看 ---------- */
+var bookFromPause = false, bookFromStudy = false;
+function hideBook(){
+  if(el.bookOverlay){ el.bookOverlay.hidden = true; }
+  bookFromPause = false; bookFromStudy = false;
+}
+function showBook(kind, fromPause, fromStudy){
+  bookFromPause = !!fromPause;
+  bookFromStudy = !!fromStudy;
+  if(fromStudy){ overlayFromStudy = true; if(el.studyOverlay){ el.studyOverlay.hidden = true; } }
+  if(!el.bookOverlay || !el.bookList){ return; }
+  el.bookList.innerHTML = '';
+  if(kind === 'poems'){
+    setText(el.bookTitle,'已录诗句');
+    setText(el.bookDesc,'命中与破题时录入的诗句 · 共 ' + state.unlockedLines.length + ' 条');
+    if(!state.unlockedLines.length){
+      var pe = document.createElement('li');
+      pe.className = 'book-empty';
+      pe.textContent = '还没录入诗句';
+      el.bookList.appendChild(pe);
+    }else{
+      for(var i=0;i<state.unlockedLines.length;i++){
+        var parts = String(state.unlockedLines[i]).split('|');
+        var li = document.createElement('li');
+        li.textContent = '《' + (parts[0] || '佚名') + '》' + (parts.length > 1 ? parts.slice(1).join('|') : '');
+        el.bookList.appendChild(li);
+      }
+    }
+  }else{
+    var isLive = (kind === 'mistakes-live');
+    var list = isLive ? state.mistakes : state.lastMistakes;
+    setText(el.bookTitle,isLive ? '本局错题复盘' : '错题本');
+    setText(el.bookDesc,isLive ? '本局到目前为止的错题 · 最近 10 条' : '最近一局错题 · 最近 10 条');
+    if(!list.length){
+      var me = document.createElement('li');
+      me.className = 'book-empty';
+      me.textContent = '暂无错题，去赶考吧';
+      el.bookList.appendChild(me);
+    }else{
+      fillReviewList(el.bookList,list.slice(-10));
+    }
+  }
+  if(fromPause && el.pauseOverlay){ el.pauseOverlay.hidden = true; }
+  el.bookOverlay.hidden = false;
+}
+function closeBook(){
+  if(!el.bookOverlay){ return; }
+  el.bookOverlay.hidden = true;
+  if(bookFromPause && el.pauseOverlay){ el.pauseOverlay.hidden = false; }
+  else if(bookFromStudy){ showStudy(); }
+  bookFromPause = false; bookFromStudy = false;
+}
+
+/* ---------- 诗库展示：按诗篇区分已录 / 未录，点开可看具体句子 ---------- */
+function buildLibraryPoem(poem, recorded){
+  var recCount = 0;
+  for(var k=0;k<poem.lines.length;k++){
+    if(recorded[poem.title + '|' + poem.lines[k]]){ recCount++; }
+  }
+  var wrap = document.createElement('div');
+  wrap.className = 'lib-poem' + (recCount ? ' has-record' : ' no-record');
+  var head = document.createElement('button');
+  head.type = 'button';
+  head.className = 'lib-poem-head';
+  var name = document.createElement('span');
+  name.className = 'lib-poem-name'; name.textContent = '《' + poem.title + '》';
+  var author = document.createElement('span');
+  author.className = 'lib-poem-author'; author.textContent = poem.author;
+  var stat = document.createElement('span');
+  stat.className = 'lib-poem-stat'; stat.textContent = recCount ? ('已录 ' + recCount + '/' + poem.lines.length) : '未录';
+  head.appendChild(name); head.appendChild(author); head.appendChild(stat);
+  var detail = document.createElement('div');
+  detail.className = 'lib-poem-detail'; detail.hidden = true;
+  for(var i=0;i<poem.lines.length;i++){
+    var line = poem.lines[i], isRec = !!recorded[poem.title + '|' + line];
+    var row = document.createElement('div');
+    row.className = 'lib-line' + (isRec ? ' recorded' : '');
+    var t = document.createElement('span'); t.textContent = line;
+    var tag = document.createElement('span');
+    tag.className = 'lib-line-tag'; tag.textContent = isRec ? '✓ 已录' : '未录';
+    row.appendChild(t); row.appendChild(tag);
+    detail.appendChild(row);
+  }
+  head.addEventListener('click',function(){
+    detail.hidden = !detail.hidden;
+    wrap.classList.toggle('open',!detail.hidden);
+  });
+  wrap.appendChild(head); wrap.appendChild(detail);
+  return wrap;
+}
+function renderLibrary(){
+  if(!el.libBase || !el.libSummary){ return; }
+  var recorded = {};
+  for(var i=0;i<state.unlockedLines.length;i++){ recorded[String(state.unlockedLines[i])] = true; }
+  var totalLines = 0, recLines = 0;
+  function countPoems(poems){
+    var total = 0, rec = 0, recPoems = 0;
+    for(var j=0;j<poems.length;j++){
+      var poem = poems[j];
+      total += poem.lines.length;
+      var has = false;
+      for(var k=0;k<poem.lines.length;k++){
+        if(recorded[poem.title + '|' + poem.lines[k]]){ rec++; has = true; }
+      }
+      if(has){ recPoems++; }
+    }
+    totalLines += total; recLines += rec;
+    return { total:total, rec:rec, recPoems:recPoems };
+  }
+  function renderSection(box, poems, statNode){
+    if(!box){ return null; }
+    box.innerHTML = '';
+    for(var j=0;j<poems.length;j++){ box.appendChild(buildLibraryPoem(poems[j],recorded)); }
+    var c = countPoems(poems);
+    setText(statNode,poems.length + ' 首 · 已录 ' + c.recPoems + ' 篇');
+    return c;
+  }
+  renderSection(el.libBase,POEMS,el.libBaseStat);
+  if(el.libExtra && el.libExtraStat){
+    el.libExtra.innerHTML = '';
+    var vols = unlockedVolumes(), extraPoemCount = 0;
+    for(var vi=0;vi<SCROLL_VOLUMES.length;vi++){
+      var vol = SCROLL_VOLUMES[vi], unlocked = isVolumeUnlocked(vol.id);
+      var wrap = document.createElement('div');
+      wrap.className = 'lib-vol' + (unlocked ? ' unlocked' : ' locked');
+      var head = document.createElement('div');
+      head.className = 'lib-vol-title';
+      var nm = document.createElement('span'); nm.textContent = vol.name;
+      var st = document.createElement('span');
+      st.className = 'vol-status';
+      st.textContent = unlocked ? '已解锁' : '未解锁';
+      head.appendChild(nm); head.appendChild(st);
+      wrap.appendChild(head);
+      if(unlocked){
+        var list = document.createElement('div');
+        var poems = volumePoems(vol);
+        extraPoemCount += poems.length;
+        for(var pi=0;pi<poems.length;pi++){
+          list.appendChild(buildLibraryPoem(poems[pi],recorded));
+        }
+        countPoems(poems);
+        wrap.appendChild(list);
+      }else{
+        var lock = document.createElement('div');
+        lock.className = 'lib-vol-locked';
+        lock.textContent = '未解锁 · 书斋「扩展诗卷」以 ' + vol.cost + ' 笔墨解锁（内容暂不展示）';
+        wrap.appendChild(lock);
+      }
+      el.libExtra.appendChild(wrap);
+    }
+    setText(el.libExtraStat,'已解锁 ' + vols.length + '/' + SCROLL_VOLUMES.length + ' 卷 · ' + extraPoemCount + ' 首');
+  }
+  setText(el.libSummary,'已录 ' + recLines + ' / 已开放 ' + totalLines +
+    ' 句 · 开放 ' + (POEMS.length + unlockedExtraPoems().length) + ' 首');
+}
+function showLibrary(fromStudy){
+  bookFromStudy = !!fromStudy;
+  if(fromStudy){ overlayFromStudy = true; if(el.studyOverlay){ el.studyOverlay.hidden = true; } }
+  renderLibrary();
+  if(el.libraryOverlay){ el.libraryOverlay.hidden = false; }
+}
+function closeLibrary(){
+  if(el.libraryOverlay){ el.libraryOverlay.hidden = true; }
+  if(bookFromStudy){ showStudy(); }
+  bookFromStudy = false;
+}
+
+/* ---------- 扩展诗卷：三卷分批解锁、二次点击确认与解锁清单反馈 ---------- */
+var scrollUnlockMessage = '', pendingScrollVolume = null, pendingScrollTimer = null;
+function cancelPendingScroll(skipRender){
+  if(pendingScrollTimer){ clearTimeout(pendingScrollTimer); pendingScrollTimer = null; }
+  pendingScrollVolume = null;
+  if(!skipRender){ renderScrollPanel(); }
+}
+function renderScrollPanel(){
+  if(!el.scrollOverlay){ return; }
+  var vols = unlockedVolumes(), n = vols.length;
+  var extraP = unlockedExtraPoems().length, extraI = unlockedExtraIdeas().length;
+  setText(el.scrollTitle,n ? ('扩展诗卷 · 已解锁 ' + n + '/' + SCROLL_VOLUMES.length) : '扩展诗卷 · 分卷解锁');
+  setText(el.scrollDesc,'基础诗库 ' + POEMS.length + ' 首默认开放；扩展诗卷分三卷以 30 / 50 / 70 笔墨逐卷永久解锁。' +
+    '当前开放 ' + (POEMS.length + extraP) + ' 首、意境题 ' + (IDEA_BANK.length + extraI) +
+    ' 条｜笔墨余额 ' + state.brush + '。');
+  if(el.scrollUnlockNote){
+    el.scrollUnlockNote.hidden = !scrollUnlockMessage;
+    if(scrollUnlockMessage){ setText(el.scrollUnlockNote,scrollUnlockMessage); }
+  }
+  if(el.scrollDetail){
+    el.scrollDetail.innerHTML = '';
+    for(var i=0;i<SCROLL_VOLUMES.length;i++){
+      (function(vol){
+        var unlocked = isVolumeUnlocked(vol.id), poems = volumePoems(vol), ideas = volumeIdeas(vol);
+        var card = document.createElement('div');
+        card.className = 'vol-card' + (unlocked ? ' unlocked' : '');
+        var head = document.createElement('div');
+        head.className = 'vol-head';
+        var nm = document.createElement('span'); nm.className = 'vol-name'; nm.textContent = vol.name;
+        var st = document.createElement('span'); st.className = 'vol-status';
+        st.textContent = unlocked ? '已解锁' : ('未解锁 · ' + vol.cost + ' 笔墨');
+        head.appendChild(nm); head.appendChild(st);
+        var desc = document.createElement('p');
+        desc.className = 'vol-desc';
+        desc.textContent = vol.desc + ' · ' + poems.length + ' 首名句 / ' + ideas.length + ' 条意境题' +
+          (unlocked ? ' · 已并入章节与无尽诗池' : '');
+        card.appendChild(head); card.appendChild(desc);
+        if(unlocked){
+          var pl = document.createElement('p');
+          pl.className = 'vol-poems';
+          var b = document.createElement('b'); b.textContent = '已解锁名句：';
+          var names = [];
+          for(var k=0;k<poems.length;k++){ names.push('《' + poems[k].title + '》' + poems[k].author); }
+          pl.appendChild(b); pl.appendChild(document.createTextNode(names.join('、')));
+          card.appendChild(pl);
+        }
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'vol-unlock-btn' + (pendingScrollVolume === vol.id ? ' confirming' : '');
+        var confirming = (pendingScrollVolume === vol.id);
+        btn.disabled = unlocked || (!confirming && state.brush < vol.cost);
+        if(unlocked){
+          btn.textContent = '已解锁 · 永久生效';
+        }else if(confirming){
+          btn.textContent = '再点确认 · 扣 ' + vol.cost + ' 笔墨（余 ' + (state.brush - vol.cost) + '）';
+        }else if(state.brush < vol.cost){
+          btn.textContent = '笔墨不足 · 需 ' + vol.cost + '（当前 ' + state.brush + '）';
+        }else{
+          btn.textContent = '以 ' + vol.cost + ' 笔墨解锁本卷（扣后余 ' + (state.brush - vol.cost) + '）';
+        }
+        btn.addEventListener('click',function(){ clickScrollVolume(vol.id); });
+        card.appendChild(btn);
+        el.scrollDetail.appendChild(card);
+      })(SCROLL_VOLUMES[i]);
+    }
+  }
+}
+function openScrollPanel(fromStudy){
+  scrollUnlockMessage = '';
+  cancelPendingScroll(true);
+  if(fromStudy){ overlayFromStudy = true; if(el.studyOverlay){ el.studyOverlay.hidden = true; } }
+  renderScrollPanel();
+  if(el.scrollOverlay){ el.scrollOverlay.hidden = false; }
+}
+function hideScrollPanel(){
+  scrollUnlockMessage = '';
+  cancelPendingScroll(true);
+  if(el.scrollOverlay){ el.scrollOverlay.hidden = true; }
+}
+function closeScrollPanel(){
+  hideScrollPanel();
+  if(overlayFromStudy){ showStudy(); }
+}
+function clickScrollVolume(id){
+  var vol = null;
+  for(var i=0;i<SCROLL_VOLUMES.length;i++){ if(SCROLL_VOLUMES[i].id === id){ vol = SCROLL_VOLUMES[i]; break; } }
+  if(!vol || isVolumeUnlocked(id) || state.brush < vol.cost){ cancelPendingScroll(); return; }
+  if(pendingScrollVolume === id){
+    cancelPendingScroll(true);
+    unlockScrollVolume(vol);
+    return;
+  }
+  cancelPendingScroll(true);
+  pendingScrollVolume = id;
+  pendingScrollTimer = setTimeout(function(){ cancelPendingScroll(); },3000);
+  renderScrollPanel();
+}
+function unlockScrollVolume(vol){
+  if(isVolumeUnlocked(vol.id) || state.brush < vol.cost){ return; }
+  state.brush -= vol.cost;
+  if(!Array.isArray(state.unlockedVolumes)){ state.unlockedVolumes = []; }
+  state.unlockedVolumes.push(vol.id);
+  saveProgress();
+  var poems = volumePoems(vol), ideas = volumeIdeas(vol);
+  scrollUnlockMessage = '✓ 已解锁「' + vol.name + '」｜新增 ' + poems.length + ' 首名句、' + ideas.length +
+    ' 条意境题，已并入章节与无尽诗池（余 ' + state.brush + ' 笔墨）';
+  renderScrollPanel();
+  refreshMenu();
+  sfxWin();
+}
+function refreshMenu(){
+  if(el.btnStudyMistakesSub){ setText(el.btnStudyMistakesSub,'最近一局错题 · ' + state.lastMistakes.length + ' 条'); }
+  if(el.btnStudyPoemsSub){
+    setText(el.btnStudyPoemsSub,'已录 ' + state.unlockedLines.length + ' 句 · 开放 ' +
+      (POEMS.length + unlockedExtraPoems().length) + ' 首');
+  }
+  if(el.libraryOverlay && !el.libraryOverlay.hidden){ renderLibrary(); }
+  if(el.btnStudyScrollsSub){
+    var n = unlockedVolumes().length;
+    setText(el.btnStudyScrollsSub,n < SCROLL_VOLUMES.length
+      ? ('已解锁 ' + n + '/' + SCROLL_VOLUMES.length + ' 卷 · 下一卷 ' + SCROLL_VOLUMES[n].cost + ' 笔墨')
+      : '三卷已全解锁 · 查看 12 首新增名句');
+  }
+  if(el.btnLevel2){
+    var unlocked = state.chaptersCleared >= 1;
+    el.btnLevel2.disabled = !unlocked;
+    setText(el.btnLevel2Sub,unlocked ? '长安秋试 · 更短倒计时与更强墨怪' : '通关第一章后解锁');
+  }
+  if(el.scrollOverlay && !el.scrollOverlay.hidden){ renderScrollPanel(); }
+  render();
+}
+/* 隐藏式重置：清除所有 shiCi 开头的本地存储，恢复 state 与菜单默认显示 */
+function resetProgress(){
+  try{
+    var keys = [];
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      if(k && k.indexOf('shiCi') === 0){ keys.push(k); }
+    }
+    for(var j=0;j<keys.length;j++){ localStorage.removeItem(keys[j]); }
+  }catch(e){ /* 本地存储不可用时静默忽略 */ }
+  for(var key in state){
+    if(Object.prototype.hasOwnProperty.call(state,key)){ delete state[key]; }
+  }
+  for(var ik in INITIAL_STATE){
+    if(Object.prototype.hasOwnProperty.call(INITIAL_STATE,ik)){
+      state[ik] = Array.isArray(INITIAL_STATE[ik]) ? INITIAL_STATE[ik].slice() : INITIAL_STATE[ik];
+    }
+  }
+  stopTimer();
+  restoreVeiledCards();
+  syncMuteUI();
+  if(state.muted){ stopBgm(); }
+  else{ startBgm(); }
+  renderMonster();
+  backToMenu();
+  console.log('[诗词魔法对决] 本地进度已清空');
+}
+function saveProgress(){
+  try{
+    localStorage.setItem('shiCi_progress_v3',JSON.stringify({
+      level:state.level, exp:state.exp, expNeed:state.expNeed,
+      maxHP:state.maxHP, energy:state.energy, energyGain:state.energyGain,
+      brush:state.brush, unlockedLines:state.unlockedLines,
+      chaptersCleared:state.chaptersCleared,
+      unlockedVolumes:Array.isArray(state.unlockedVolumes) ? state.unlockedVolumes.slice() : [],
+      bestMileage:state.bestMileage, bestCombo:state.bestCombo,
+      leaderboard:state.leaderboard,
+      lastMistakes:Array.isArray(state.lastMistakes) ? state.lastMistakes.slice(-10) : []
+    }));
+    localStorage.setItem('shiCi_best',JSON.stringify({
+      mileage:state.bestMileage,
+      combo:state.bestCombo
+    }));
+    localStorage.setItem('shiCi_muted', state.muted ? '1' : '0');
+  }catch(e){ /* 本地存储不可用时静默忽略，不影响游戏 */ }
+}
+function loadProgress(){
+  try{
+    state.muted = localStorage.getItem('shiCi_muted') === '1';
+    var raw = localStorage.getItem('shiCi_progress_v3');
+    if(raw){
+      var d = JSON.parse(raw);
+      state.level = d.level || 1;
+      state.exp = d.exp || 0;
+      state.expNeed = d.expNeed || 60;
+      state.maxHP = Math.min(MAX_HP_CAP, Math.max(100, d.maxHP || 100));
+      state.energy = Math.min(100,d.energy || 0);
+      state.energyGain = Math.min(16, Math.max(12, d.energyGain || 12));
+      state.brush = d.brush || 0;
+      state.unlockedLines = Array.isArray(d.unlockedLines) ? d.unlockedLines : [];
+      state.chaptersCleared = d.chaptersCleared || 0;
+      // 兼容旧存档：此前一次性解锁的玩家保留全部三卷
+      state.unlockedVolumes = Array.isArray(d.unlockedVolumes)
+        ? d.unlockedVolumes.filter(function(id){
+            for(var vi=0;vi<SCROLL_VOLUMES.length;vi++){ if(SCROLL_VOLUMES[vi].id === id){ return true; } }
+            return false;
+          })
+        : (d.extraUnlocked ? SCROLL_VOLUMES.map(function(v){ return v.id; }) : []);
+      state.bestMileage = d.bestMileage || 0;
+      state.bestCombo = d.bestCombo || 0;
+      state.leaderboard = Array.isArray(d.leaderboard) ? d.leaderboard.slice(0,10) : [];
+      state.lastMistakes = Array.isArray(d.lastMistakes) ? d.lastMistakes.slice(-10) : [];
+    }else{
+      var old = localStorage.getItem('shiCi_best');
+      if(old){
+        var b = JSON.parse(old);
+        state.bestMileage = b.mileage || 0;
+        state.bestCombo = b.combo || 0;
+      }
+    }
+  }catch(e){ /* 静默忽略 */ }
+}
+function saveBest(){ saveProgress(); }
+function loadBest(){ loadProgress(); }
+function startGame(mode, chapterId){
+  stopTimer();
+  restoreVeiledCards();
+  hideResult();
+  hideStudy();
+  hideScrollPanel();
+  hideRanking();
+  hidePause();
+  hideBook();
+  fxClear();
+  state.paused = false;
+  state.mode = mode;
+  state.chapter = (mode === 'level') ? (chapterId || 1) : 1;
+  state.running = true;
+  state.maxHP = Math.min(MAX_HP_CAP, Math.max(100, state.maxHP || 100));
+  state.playerHP = state.maxHP;
+  state.combo = 0;
+  state.nodeIndex = 0;
+  state.mileage = 0;
+  state.roundSerial = 0;
+  state.reviveUsed = false;
+  state.roundLocked = false;
+  state.itemUsed = {tea:0,talisman:0,dan:0};
+  cancelPendingItem();
+  state.mistakes = [];
+  showScreen('game-screen');
+  if(mode === 'level'){
+    var ch = chapterById(state.chapter);
+    enterNode(ch.nodes[0],'1 / '+ch.nodes.length,false);
+  }else{
+    state.mileage = 1;
+    enterNode('古道 · 第 1 程','第 1 程',false);
+  }
+  console.log('[诗词魔法对决] 进入',mode,'模式',state.chapter ? '第'+state.chapter+'章' : '');
+}
+
+/* ---------- 返回主菜单 ---------- */
+function backToMenu(){
+  snapshotMistakes();
+  cancelPendingItem();
+  hidePause();
+  hideBook();
+  hideHelp();
+  stopTimer();
+  restoreVeiledCards();
+  state.running = false;
+  hideResult();
+  hideStudy();
+  hideScrollPanel();
+  hideRanking();
+  fxClear();
+  setScrolling(true);
+  showScreen('menu-screen');
+  refreshMenu();
+}
+/* ---------- 电脑端键盘快捷键 ----------
+   1~9 选手牌（与鼠标走同一 onCardClick 判定），Q 释放「诗成」大招，
+   Enter 确认弹窗主按钮，Esc 关闭弹窗 / 对局内打开返回确认，M 切换静音；
+   遮牌 / 锁定 / 弹窗时数字键无效，无弹窗时 Enter 不做危险操作 */
+function anyOverlayShown(){
+  var list = [el.resultMask,el.pauseOverlay,el.studyOverlay,el.scrollOverlay,
+    el.libraryOverlay,el.bookOverlay,el.rankOverlay,el.helpOverlay];
+  for(var i=0;i<list.length;i++){ if(list[i] && !list[i].hidden){ return true; } }
+  return false;
+}
+function findButtonInOverlay(){
+  var order = [
+    [el.helpOverlay,el.btnHelpClose],
+    [el.scrollOverlay,el.btnScrollClose],
+    [el.libraryOverlay,el.btnLibClose],
+    [el.bookOverlay,el.btnBookClose],
+    [el.rankOverlay,el.btnRankClose],
+    [el.studyOverlay,el.btnStudyClose],
+    [el.pauseOverlay,el.btnPauseResume]
+  ];
+  for(var i=0;i<order.length;i++){
+    if(order[i][0] && !order[i][0].hidden && order[i][1]){ return order[i][1]; }
+  }
+  if(el.resultMask && !el.resultMask.hidden){
+    var primary = [el.btnNextChapter,el.btnResultEndless,el.btnResultMenu];
+    for(var j=0;j<primary.length;j++){
+      if(primary[j] && !primary[j].hidden){ return primary[j]; }
+    }
+  }
+  return null;
+}
+function handleKeydown(e){
+  if(!e || e.ctrlKey || e.altKey || e.metaKey){ return; }
+  var t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)){ return; }
+  var key = e.key;
+  if(key === 'm' || key === 'M'){ toggleMute(); e.preventDefault(); return; }
+  if(key === 'Escape'){
+    e.preventDefault();
+    if(pendingItem){ cancelPendingItem(); return; }
+    if(pendingScrollVolume){ cancelPendingScroll(); return; }
+    if(el.helpOverlay && !el.helpOverlay.hidden){ hideHelp(); return; }
+    if(el.scrollOverlay && !el.scrollOverlay.hidden){ closeScrollPanel(); return; }
+    if(el.libraryOverlay && !el.libraryOverlay.hidden){ closeLibrary(); return; }
+    if(el.bookOverlay && !el.bookOverlay.hidden){ closeBook(); return; }
+    if(el.rankOverlay && !el.rankOverlay.hidden){ hideRanking(); return; }
+    if(el.studyOverlay && !el.studyOverlay.hidden){ hideStudy(); return; }
+    if(el.pauseOverlay && !el.pauseOverlay.hidden){ resumeGame(); return; }
+    if(state.running && !(el.resultMask && !el.resultMask.hidden)){ openPause(); }
+    return;
+  }
+  if(key === 'Enter'){
+    if(pendingItem){
+      var ik = pendingItem; cancelPendingItem(); useItem(ik); e.preventDefault(); return;
+    }
+    if(pendingScrollVolume){
+      var vid = pendingScrollVolume; cancelPendingScroll(true);
+      for(var vi=0;vi<SCROLL_VOLUMES.length;vi++){
+        if(SCROLL_VOLUMES[vi].id === vid){ unlockScrollVolume(SCROLL_VOLUMES[vi]); break; }
+      }
+      e.preventDefault(); return;
+    }
+    var btn = findButtonInOverlay();
+    if(btn && !btn.disabled){ btn.click(); e.preventDefault(); }
+    return;
+  }
+  if(key === 'q' || key === 'Q'){
+    if(state.running && !state.paused && !state.roundLocked && !anyOverlayShown() &&
+       state.energy >= state.energyMax){
+      e.preventDefault();
+      castUlt();
+    }
+    return;
+  }
+  if(/^[1-9]$/.test(key)){
+    if(!state.running || state.paused || state.roundLocked || anyOverlayShown()){ return; }
+    var idx = parseInt(key,10) - 1;
+    var cards = el.handBox ? el.handBox.querySelectorAll('.card') : [];
+    var card = cards[idx];
+    if(!card || card.getAttribute('data-veiled')){ return; }
+    e.preventDefault();
+    card.classList.add('pressed');
+    setTimeout(function(){ if(card){ card.classList.remove('pressed'); } },110);
+    onCardClick(card,state.hand[idx]);
+  }
+}
+function bindEvents(){
+  document.addEventListener('keydown',handleKeydown);
+  bindClick(el.btnLevel,function(){ startGame('level',1); });
+  bindClick(el.btnLevel2,function(){ if(state.chaptersCleared >= 1){ startGame('level',2); } });
+  bindClick(el.btnLevel3,null);   // 第三章入口当前禁用，保留统一绑定
+  bindClick(el.btnEndless,function(){ startGame('endless'); });
+  bindClick(el.btnStudy,showStudy);
+  bindClick(el.btnStudyClose,hideStudy);
+  bindClick(el.btnStudyMistakes,function(){ showBook('mistakes-last',false,true); });
+  bindClick(el.btnStudyPoems,function(){ showLibrary(true); });
+  bindClick(el.btnLibClose,closeLibrary);
+  bindClick(el.btnStudyRanking,function(){ showRanking(true); });
+  bindClick(el.btnStudyScrolls,function(){ openScrollPanel(true); });
+  bindClick(el.btnRankClose,hideRanking);
+  bindClick(el.btnBookClose,closeBook);
+  bindClick(el.btnScrollClose,closeScrollPanel);
+  bindClick(el.btnPauseResume,resumeGame);
+  bindClick(el.btnPauseReview,function(){ showBook('mistakes-live',true); });
+  bindClick(el.btnPauseMenu,function(){ hidePause(); backToMenu(); });
+  bindClick(el.btnHelp,showHelp);
+  bindClick(el.btnHelpClose,hideHelp);
+  if(el.helpOverlay){
+    el.helpOverlay.addEventListener('click',function(e){
+      if(e.target === el.helpOverlay){ hideHelp(); }
+    });
+  }
+  bindClick(el.btnUlt,castUlt);
+  bindClick(el.btnItemTea,function(){ clickItem('tea'); });
+  bindClick(el.btnItemTalisman,function(){ clickItem('talisman'); });
+  bindClick(el.btnItemDan,function(){ clickItem('dan'); });
+  bindClick(el.btnNextChapter,function(){ startGame('level',2); });
+  bindClick(el.btnResultEndless,function(){ startGame('endless'); });
+  bindClick(el.btnRevive,revive);
+  bindClick(el.btnBack,openPause);
+  bindClick(el.btnRestart,function(){ startGame(state.mode || 'level',state.chapter); });
+  bindClick(el.btnResultMenu,backToMenu);
+  bindClick(el.btnMuteMenu,toggleMute);
+  bindClick(el.btnMuteHud,toggleMute);
+  // 隐藏入口：2 秒内连续点击主菜单标题 5 次，弹出确认框后清空本地进度
+  var titleNode = document.querySelector('#menu-screen .game-title');
+  var titleTaps = 0, titleTapTimer = null;
+  bindClick(titleNode,function(){
+    titleTaps++;
+    if(titleTapTimer){ clearTimeout(titleTapTimer); }
+    titleTapTimer = setTimeout(function(){ titleTaps = 0; titleTapTimer = null; }, 2000);
+    if(titleTaps >= 5){
+      titleTaps = 0;
+      if(titleTapTimer){ clearTimeout(titleTapTimer); titleTapTimer = null; }
+      if(window.confirm('清空本地进度？')){ resetProgress(); }
+    }
+  });
+}
+
+/* ---------- 初始化 ---------- */
+function init(){
+  loadBest();
+  loadMuted();
+  syncMuteUI();
+  // 意境题库自检：基础与扩展两部分的每条描述都必须对应到诗句库中的原句
+  var badIdeas = 0;
+  var allPoemCheck = POEMS.concat(EXTRA_POEMS);
+  var allIdeaCheck = IDEA_BANK.concat(EXTRA_IDEAS);
+  for(var i=0;i<allIdeaCheck.length;i++){
+    var item = allIdeaCheck[i], found = false;
+    for(var j=0;j<allPoemCheck.length;j++){
+      if(allPoemCheck[j].title === item.title && allPoemCheck[j].lines.indexOf(item.line) >= 0){ found = true; break; }
+    }
+    if(!found){ badIdeas++; console.warn('[诗词魔法对决] 意境题未匹配原句：' + item.title + ' / ' + item.line); }
+  }
+  console.log('[诗词魔法对决] 初始 state:',JSON.parse(JSON.stringify(state)));
+  var badVols = 0;
+  for(var vi=0;vi<SCROLL_VOLUMES.length;vi++){
+    if(volumePoems(SCROLL_VOLUMES[vi]).length !== SCROLL_VOLUMES[vi].titles.length){ badVols++; }
+  }
+  console.log('[诗词魔法对决] 基础诗库 ' + POEMS.length + ' 首 · 基础意境题 ' + IDEA_BANK.length +
+    ' 条｜扩展诗卷 ' + SCROLL_VOLUMES.length + ' 卷 / +' + EXTRA_POEMS.length + ' 首 / +' + EXTRA_IDEAS.length +
+    ' 条 · 卷异常 ' + badVols + ' · 意境异常 ' + badIdeas);
+  bindEvents();
+  renderMonster();
+  refreshMenu();
+  if(MISSING_IDS.length){
+    console.warn('[诗词魔法对决] 缺失 id 数量：' + MISSING_IDS.length,MISSING_IDS);
+  }else{
+    console.log('[诗词魔法对决] DOM id 自查：全部匹配（' + Object.keys(el).length + '/' + Object.keys(el).length + '）');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
