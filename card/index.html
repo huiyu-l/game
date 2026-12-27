@@ -154,6 +154,11 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fBody);letter-spaci
 .slot.has{border:1px solid var(--bamboo);background:linear-gradient(180deg,var(--cardTop2),var(--cardBot2));color:var(--cardInk);
   animation:pop .3s ease;cursor:grab;touch-action:none;}
 .slot.has.sel{border:2px solid var(--gold);background:var(--soft);}
+/* 新增·百搭字：朱砂金字、金色描边脉冲，复用现有主题变量，随三套皮肤联动 */
+.slot.has.wild{border:2px solid var(--gold);color:var(--red);
+  background:repeating-linear-gradient(45deg,var(--soft),var(--soft) 6px,var(--hi) 6px,var(--hi) 12px);
+  animation:wildPulse 1.3s ease-in-out infinite;}
+@keyframes wildPulse{0%,100%{box-shadow:inset 0 0 0 1px var(--gold)}50%{box-shadow:inset 0 0 0 3px var(--red)}}
 .slot.danger{border-color:var(--red);background:var(--soft);}
 /* 濒死：朱砂边框脉冲（无发光 box-shadow） */
 #tray.nearDeath::after{content:"";position:absolute;inset:2px -4px 0;border:2px solid var(--red);border-radius:8px;
@@ -251,7 +256,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fBody);letter-spaci
   color:var(--paper2);font-family:inherit;font-size:clamp(17px,5vw,20px);font-weight:700;letter-spacing:6px;cursor:pointer;
   box-shadow:0 4px 12px var(--shadow);position:relative;z-index:1;animation:fadeUp .7s 1.15s;}
 .cvBtn:active{transform:scale(.98);}
-/* 首页工具行：图鉴 / 换肤 / 特效鉴赏 */
+/* 首页工具行：图鉴 / 换肤 */
 .cvTools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1;
   animation:fadeUp .7s 1.28s;}
 .cvTool{min-height:40px;padding:0 13px;border:1px solid var(--line2);border-radius:6px;background:var(--soft);
@@ -265,9 +270,6 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fBody);letter-spaci
 #app.skip #cover *{animation-duration:.01s !important;animation-delay:0s !important;}
 #app.short .cvSeal{width:46px;height:46px;font-size:29px;margin-bottom:10px;}
 #app.short #cover h1{font-size:clamp(28px,8vw,36px);}
-#app.short .scHead{font-size:17px;}#app.short .scHead small{display:none;}
-#app.short .scPick{min-height:31px;padding:0 7px;font-size:11px;}
-#app.short .scBack{min-height:40px;margin-top:6px;font-size:14px;}
 #app.short .cvSub{margin-top:4px;font-size:12px;}
 #app.short .cvLine{margin:10px 0;}
 #app.short .cvRule{font-size:11px;line-height:1.7;padding:7px 11px;margin-bottom:10px;}
@@ -275,48 +277,6 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fBody);letter-spaci
 #app.short .cvTools{margin-top:9px;}
 #app.short .cvTool{min-height:36px;font-size:12px;}
 #app.short .cvFoot{margin-top:8px;font-size:10px;}
-/* ---------- 特效鉴赏（首页入口，可逐个预览全部特效） ---------- */
-#showcase{position:absolute;inset:0;z-index:9100;display:flex;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom));
-  overflow-y:auto;
-  background:radial-gradient(120% 90% at 50% 20%,var(--coverA),var(--coverB) 78%,var(--coverC));}
-#showcase[hidden]{display:none;}
-.scHead{flex:0 0 auto;text-align:center;font-family:var(--fTitle);font-size:clamp(19px,5.5vw,25px);color:var(--red);letter-spacing:6px;}
-.scHead small{display:block;font-family:var(--fBody);font-size:clamp(10px,2.8vw,12px);color:var(--ink2);letter-spacing:1px;margin-top:2px;}
-#scStage{position:relative;flex:1 1 auto;min-height:150px;margin:10px 0;border:1px solid var(--line2);border-radius:8px;overflow:hidden;
-  background:radial-gradient(120% 90% at 50% 40%,var(--paper2),var(--paper) 85%);box-shadow:inset 0 0 0 3px var(--hi);}
-#scCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
-#scInner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;}
-#scBtns{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;}
-.scPick{min-height:36px;padding:0 9px;border:1px solid var(--line2);border-radius:5px;background:var(--soft);
-  color:var(--ink);font-family:inherit;font-size:clamp(11px,3.1vw,13px);letter-spacing:.5px;cursor:pointer;}
-.scPick.on{background:var(--red);color:var(--paper2);border-color:var(--red);}
-.scBack{flex:0 0 auto;margin-top:9px;min-height:44px;width:100%;border:1px solid var(--red);border-radius:6px;
-  background:var(--soft);color:var(--red);font-family:inherit;font-size:clamp(14px,4vw,16px);letter-spacing:3px;cursor:pointer;}
-/* 舞台内演示元素 */
-.dInk{width:40px;height:40px;border-radius:50%;
-  background:radial-gradient(circle,rgba(var(--inkrgb),.5),rgba(var(--inkrgb),.14) 55%,transparent 72%);
-  filter:blur(5px);animation:inkSpread 1.6s ease-out infinite;}
-.dScroll{padding:8px 18px;border-top:2px solid var(--line2);border-bottom:2px solid var(--line2);
-  background:var(--panelTop);font-family:var(--fTitle);font-size:clamp(22px,7vw,34px);color:var(--red);
-  letter-spacing:8px;animation:scrollOpen 1.1s ease-out;}
-.dLine{position:relative;font-size:clamp(17px,5vw,25px);color:var(--ink);letter-spacing:2px;}
-.dLine.clearing{animation:inkFade .95s .3s ease-in forwards;}
-.dLine.clearing::after{content:"";position:absolute;inset:-30%;
-  background:radial-gradient(circle,rgba(var(--inkrgb),.4),transparent 60%);filter:blur(6px);
-  animation:inkBloom .8s .25s ease-out forwards;opacity:0;}
-.dLose{position:absolute;inset:0;
-  background:radial-gradient(circle at 50% 68%,rgba(12,10,7,.95),rgba(12,10,7,.6) 50%,transparent 85%);
-  animation:dDark .7s ease-in forwards;}
-@keyframes dDark{from{transform:scale(.1);opacity:0}to{transform:scale(1.6);opacity:1}}
-.dCards{display:flex;gap:8px;}
-.dCards i{width:44px;height:52px;border:1px solid var(--line2);border-radius:5px;
-  background:linear-gradient(180deg,var(--cardTop),var(--cardBot));display:flex;align-items:center;justify-content:center;
-  font-style:normal;font-size:26px;color:var(--cardInk);animation:structVanish 1.5s ease-out infinite;}
-.dCards i:nth-child(2){animation-delay:.15s}.dCards i:nth-child(3){animation-delay:.3s}
-@keyframes structVanish{0%,28%{opacity:1;transform:none}72%,100%{opacity:0;transform:scale(1.3) translateY(-16px);filter:blur(4px)}}
-.dWave{width:56px;height:56px;border-radius:50%;border:2px solid var(--red);animation:waveGo 1.2s ease-out infinite;}
-.dWave::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold);animation:waveGo 1.2s .3s ease-out infinite;}
-.dTip{font-size:clamp(12px,3.4vw,15px);color:var(--ink2);letter-spacing:2px;}
 /* ---------- 弹窗：绝对最高层 9999；内部层级 遮罩(1) < 特效(2) < 面板(3) ---------- */
 #overlay{position:absolute;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
   padding:20px;overflow:hidden;background:transparent;}
@@ -449,16 +409,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fBody);letter-spaci
     <div data-page-node-id="TtrKBzKDoeDrILm1WT4GTY" class="cvTools">
       <button data-page-node-id="veUi7hXjAuMO5r9t7GSmrf" class="cvTool" id="galleryBtn"><!--pnid:mauIYU1P2AWD8OI9alx57D-->诗词图鉴</button>
       <button data-page-node-id="4AZZtcR90Ti1Hr9FiAUuvl" class="cvTool" id="skinBtn"><!--pnid:omi4hwCuw0uYnfDUD1ITGn-->换肤 · 宣纸墨韵</button>
-      <button data-page-node-id="7kLpy23PWgcPhNk7GSMesB" class="cvTool" id="showcaseBtn"><!--pnid:UMEnwDNGSlr7nEKRS1QhIz-->特效鉴赏</button>
     </div>
     <div data-page-node-id="HBdctb9TPYmKgfBpRuzxlz" class="cvFoot"><!--pnid:zxduj46KICnSQyP7w36bof-->幼儿园～高中必备古诗词 · 单文件离线可玩<br data-page-node-id="43o9qqvYyBCyKJraSKWXF4"><!--pnid:L2Pep06LaygwYSYnQ4z4HW-->纯前端 · 无任何网络请求 · 原创五声古筝 BGM</div>
-  </div>
-
-  <div data-page-node-id="Ls8EJ3b78kcc2DwPuxhaZy" hidden id="showcase">
-    <div data-page-node-id="gsSik8tBfk4sr92HUteLj2" class="scHead"><!--pnid:9JT5T0G03pRqz229DDa20a-->特 效 鉴 赏<small data-page-node-id="WSoEFJryzeatBUUqB1m0Gt"><!--pnid:7N0VjWoTllaB0is2a5qRGW-->点击下方可逐个预览全部古风特效 · 颜色随皮肤联动</small></div>
-    <div data-page-node-id="ZYQBTK39SM4LYOR0kZRCFR" id="scStage"><canvas data-page-node-id="neIXLZgIUdOdPEvTOGBVoS" id="scCanvas"></canvas><div data-page-node-id="ysVXEWGSp3DbA4BNpYoou6" id="scInner"><div data-page-node-id="4krI3OV9dtxEqV1PIvDfyq" class="dTip"><!--pnid:AdLOonrqcYcfaMXp6Wxfr8-->点下方按钮预览</div></div></div>
-    <div data-page-node-id="bsiYhzgSygbi0FIDeUJk6f" id="scBtns"></div>
-    <button data-page-node-id="bh2nmyiJjK5KQKhh7RkCle" class="scBack" id="scBack"><!--pnid:1xwyOPpdu8yxeu9vwFTXM9-->返 回 封 面</button>
   </div>
 
   <div data-page-node-id="4ZELMU7va13j79jY5U8GWD" id="rippleLayer"></div>
@@ -601,6 +553,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function pickIdx(len,n){return shuffle(Array.from({length:len},(_,i)=>i)).slice(0,n);}
 const CARD=46,SLOT_MAX=7,CLUSTERS=5,FULL=35,HINT_MAX=3,SWAP_MAX=2,ITEM_MAX=2;
+/* ===== 随机事件（新增）：概率、消除数量、百搭字均可调整 ===== */
+const EVENT_RATE=0.2;              /* 每次得分后触发概率 20% */
+const IMMORTAL_CLEAR=2;            /* 诗仙附体：消除废牌数量 */
+const WILD_CHAR="灵";              /* 百搭字显示字符 */
+const WILD_CONTINUE_MS=820;        /* 事件提示后衔接下一题的延时（ms） */
+const EVENT_KINDS=["immortal","ink","wild"];  /* 三个事件等概率随机 */
 
 /* ============ 状态 ============ */
 const S={
@@ -754,7 +712,8 @@ function pickNoise(){
   }
   return {char:"之",struct:null};
 }
-function makeSlot(char,kind,struct){return {char:char,kind:kind||"noise",struct:struct||null};}
+/* 新增 wild:true 百搭字段：百搭字可填任意空，不参与结构消除、不算废牌 */
+function makeSlot(char,kind,struct){return {char:char,kind:kind||"noise",struct:struct||null,wild:kind==="wild"};}
 function buildInitialCards(stage){
   const cards=[];
   /* 硬保证：开局 10 题每一个空位，都恰好生成 1 张对应正确字牌 */
@@ -862,7 +821,7 @@ function render(){
   $("quizMeta").innerHTML="待填 <b>"+S.question.blanks.filter(b=>!b.filled).length+"</b> 字";
   $("slotGrid").innerHTML=Array.from({length:SLOT_MAX},(_,i)=>{
     const s=S.slots[i];
-    const cls="slot"+(s?" has":"")+(S.selectedSlot===i?" sel":"")+(i===SLOT_MAX-1&&S.slots.length>=SLOT_MAX-1?" danger":"");
+    const cls="slot"+(s?" has":"")+(s&&s.wild?" wild":"")+(S.selectedSlot===i?" sel":"")+(i===SLOT_MAX-1&&S.slots.length>=SLOT_MAX-1?" danger":"");
     return '<div class="'+cls+'" data-slot="'+i+'">'+(s?s.char:"")+'</div>';}).join("");
   $("slotMeta").innerHTML="<b>"+S.slots.length+"</b> / "+SLOT_MAX+" 格";
   $("tray").classList.toggle("nearDeath",S.slots.length===SLOT_MAX-1);
@@ -934,7 +893,8 @@ function checkStructure(){
   let cleared=0,guard=0;
   while(guard++<12){
     const byS={};
-    S.slots.forEach((s,i)=>{if(s.kind==="noise"&&s.struct){(byS[s.struct]=byS[s.struct]||[]).push(i);}});
+    /* 百搭字（kind==="wild"）不参与结构统计 */
+    S.slots.forEach((s,i)=>{if(s.kind==="noise"&&!s.wild&&s.struct){(byS[s.struct]=byS[s.struct]||[]).push(i);}});
     const key=Object.keys(byS).find(k=>byS[k].length>=3);
     if(!key)break;
     byS[key].slice(0,3).sort((a,b)=>b-a).forEach(i=>S.slots.splice(i,1));
@@ -985,7 +945,8 @@ function onClickPile(e){
 function fillFromSlot(slotIdx,key){
   const s=S.slots[slotIdx],b=S.question&&S.question.blanks[key];
   if(!s||!b||b.filled)return false;
-  if(b.char!==s.char){toast("此字不属于该空");return false;}
+  /* 百搭字可填任意空；普通字仍需精确匹配 */
+  if(!s.wild&&b.char!==s.char){toast("此字不属于该空");return false;}
   S.slots.splice(slotIdx,1);S.selectedSlot=null;
   b.filled=true;sndRight();render();
   const el=document.querySelector('.blank[data-key="'+key+'"]');
@@ -1000,9 +961,11 @@ function inQuizRect(x,y){
   const r=$("quiz").getBoundingClientRect();
   return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
 }
-/* 找一个尚未填、且字符匹配的空位下标；unique解下至多一个 */
-function firstBlankKeyForChar(ch){
+/* 找一个尚未填的空位下标：
+   百搭字（传入 slot 且 wild）返回第一个未填空；普通字仍按字符精确匹配（unique解下至多一个） */
+function firstBlankKeyForChar(ch,slot){
   if(!S.question)return -1;
+  if(slot&&slot.wild)return S.question.blanks.findIndex(b=>!b.filled);
   return S.question.blanks.findIndex(b=>!b.filled&&b.char===ch);
 }
 $("slotGrid").addEventListener("pointerdown",function(e){
@@ -1028,8 +991,10 @@ window.addEventListener("pointermove",function(e){
       /* 命中具体空框则精确预亮；否则按字符自动预判要吸附的空位 */
       const t=document.elementFromPoint(e.clientX,e.clientY);
       const b=t&&t.closest?t.closest(".blank:not(.filled)"):null;
-      if(b){b.classList.add(S.slots[drag.idx].char===S.question.blanks[+b.dataset.key].char?"dropOK":"dropBad");}
-      else{const k=firstBlankKeyForChar(S.slots[drag.idx].char);if(k>=0){const el=blankEl(k);if(el)el.classList.add("dropOK");}}
+      const cs=S.slots[drag.idx];
+      /* 百搭字落任意空都预亮为可填 */
+      if(b){b.classList.add((cs.wild||cs.char===S.question.blanks[+b.dataset.key].char)?"dropOK":"dropBad");}
+      else{const k=firstBlankKeyForChar(cs.char,cs);if(k>=0){const el=blankEl(k);if(el)el.classList.add("dropOK");}}
     }
   }
 });
@@ -1044,8 +1009,8 @@ window.addEventListener("pointerup",function(e){
     render();return;
   }
   if(!s){render();return;}
-  /* 整个上半区松手即判定：缺字→自动吸附填入；错字→退回卡槽 */
-  const k=firstBlankKeyForChar(s.char);
+  /* 整个上半区松手即判定：缺字/百搭→自动吸附填入；错字→退回卡槽 */
+  const k=firstBlankKeyForChar(s.char,s);
   if(k>=0){fillFromSlot(d.idx,k);}
   else{toast("「"+s.char+"」非本题缺字，已退回卡槽");render();}
 });
@@ -1060,13 +1025,60 @@ function fxClear(){
   const q=$("quiz");q.classList.remove("clearing");void q.offsetWidth;q.classList.add("clearing");
   setTimeout(()=>q.classList.remove("clearing"),950);
 }
+/* ===== 随机事件机制（新增）：三个事件 + 调度器 ===== */
+/* 事件1 诗仙附体：优先消除 2 张废牌；废牌不足则消除现有废牌；无废牌则提示 */
+function eventImmortal(){
+  const noiseIdx=S.slots.map((s,i)=>({s,i})).filter(o=>o.s.kind==="noise").map(o=>o.i);
+  let targets;
+  if(noiseIdx.length>=IMMORTAL_CLEAR)targets=noiseIdx.slice(0,IMMORTAL_CLEAR);
+  else if(noiseIdx.length>0)targets=noiseIdx;   /* 废牌不足 2 张，消除现有废牌 */
+  else return "诗仙附体！卡槽无废牌可消，青烟掠过而无痕";
+  targets.sort((a,b)=>b-a).forEach(i=>S.slots.splice(i,1));
+  S.selectedSlot=null;
+  checkStructure();   /* 消除后按现有逻辑再判结构消除，避免留下可消除组合 */
+  return "诗仙附体！卡槽中 "+targets.length+" 张废牌化作青烟散去";
+}
+/* 事件2 墨迹晕染：牌山重新散落，复用 doShuffle，不消耗道具、不扣分 */
+function eventInk(){
+  doShuffle();
+  return "墨迹晕染！牌山一阵翻涌，字牌重新散落";
+}
+/* 事件3 灵光一闪：补充 1 张百搭字。
+   卡槽已满时：为不撑爆，替换掉一张废牌为百搭字；若连废牌都没有则化作提示，不放入。 */
+function eventWild(){
+  if(S.slots.length>=SLOT_MAX){
+    const ni=S.slots.findIndex(s=>s.kind==="noise");
+    if(ni<0)return "灵光一闪！卡槽已满，灵光化作一句提示消散";
+    S.slots[ni]=makeSlot(WILD_CHAR,"wild",null);
+    return "灵光一闪！一张废牌灵化为百搭字「"+WILD_CHAR+"」";
+  }
+  S.slots.push(makeSlot(WILD_CHAR,"wild",null));
+  return "灵光一闪！获得百搭字「"+WILD_CHAR+"」，可填入任意空格";
+}
+/* 调度：20% 概率等概率选一个事件；事件执行期间 S.busy 保持 true，提示后延时再衔接后续流程 */
+function maybeTriggerEvent(ep,done){
+  if(Math.random()<EVENT_RATE){
+    const kind=EVENT_KINDS[rnd(EVENT_KINDS.length)];
+    let msg="";
+    if(kind==="immortal")msg=eventImmortal();
+    else if(kind==="ink")msg=eventInk();
+    else msg=eventWild();
+    render();
+    if(msg)toast(msg);
+    setTimeout(function(){if(ep===S.epoch)done();},WILD_CONTINUE_MS);
+  }else done();
+}
 function onSolved(){
   S.busy=true;S.score++;render();sndWin();fxClear();
   const ep=S.epoch;
   setTimeout(function(){
     if(ep!==S.epoch)return;      /* 退出/重开后，过期回调不再写状态 */
-    S.busy=false;
-    if(S.score>=10)onStageClear();else nextQuestion();
+    /* 得分后、进入下一题/通关前触发事件（含第10分：事件在通关弹窗前生效） */
+    maybeTriggerEvent(ep,function(){
+      if(ep!==S.epoch)return;
+      S.busy=false;
+      if(S.score>=10)onStageClear();else nextQuestion();
+    });
   },880);
 }
 function loseBody(){
@@ -1303,96 +1315,6 @@ function showGallery(backFn){
   };
 }
 
-/* ============ 特效鉴赏：逐个预览全部特效 ============ */
-const SC_FX=[["ink","水墨晕开"],["scroll","卷轴展开"],["clear","整句消除"],["lose","墨染失败"],
-  ["win","金榜题名"],["petal","桃花金箔"],["bamboo","竹叶飘落"],["ripple","点击涟漪"],
-  ["struct","结构腾位"],["drop","拖对波纹"],["enter","入场晕染"]];
-let scMode="none",scRAF=null,scPetals=[],scRings=[],scLeaves=[],scLastRing=0;
-function openShowcase(){
-  $("showcase").hidden=false;
-  const box=$("scBtns");
-  box.innerHTML=SC_FX.map(f=>'<button class="scPick" data-fx="'+f[0]+'">'+f[1]+'</button>').join("");
-  box.querySelectorAll(".scPick").forEach(b=>b.addEventListener("click",function(){demoFx(b.dataset.fx);}));
-  const cv=$("scCanvas");cv.width=cv.clientWidth||360;cv.height=cv.clientHeight||400;
-  demoFx("ink");
-  cancelAnimationFrame(scRAF);scLoop();
-  stopCoverFx();
-}
-function closeShowcase(){
-  $("showcase").hidden=true;scMode="none";
-  cancelAnimationFrame(scRAF);scRAF=null;
-  $("overlayFx").innerHTML="";
-  if(!$("cover").classList.contains("hide"))startCoverFx();
-}
-function demoFx(k){
-  document.querySelectorAll(".scPick").forEach(b=>b.classList.toggle("on",b.dataset.fx===k));
-  const inner=$("scInner");
-  scMode="none";scPetals=[];scRings=[];scLeaves=[];
-  let html="";
-  switch(k){
-    case "ink":html='<div class="dInk"></div><div class="dTip">墨滴入水 · 缓缓晕开</div>';break;
-    case "scroll":html='<div class="dScroll">拾 字 成 诗</div><div class="dTip">卷轴横向拉开</div>';break;
-    case "clear":html='<div class="dLine clearing">床前明月光，疑是地上霜。</div><div class="dTip">文字化作水墨消散</div>';break;
-    case "lose":html='<div class="dLose"></div><div class="dTip" style="position:relative">墨汁染黑宣纸</div>';break;
-    case "win":html='<div class="winTitle"><span>金</span><span>榜</span><span>题</span><span>名</span></div>'
-      +'<div class="winSub">· 通 关 ·</div>';scMode="petal";scPetals=makePetals(30);break;
-    case "petal":html='<div class="dTip">桃花瓣 · 金箔飘落</div>';scMode="petal";scPetals=makePetals(38);break;
-    case "bamboo":html='<div class="dTip">竹叶随风飘落</div>';scMode="bamboo";scLeaves=makeLeaves(16);break;
-    case "ripple":html='<div class="dTip">点击任意处 · 水墨涟漪</div>';scMode="ripple";break;
-    case "struct":html='<div class="dCards"><i>江</i><i>河</i><i>松</i></div><div class="dTip">3 个左右结构 → 自动腾位</div>';break;
-    case "drop":html='<div style="position:relative;width:56px;height:56px"><div class="dWave" style="position:absolute;left:0;top:0"></div></div>'
-      +'<div class="dTip">拖对填空 · 波纹绽开</div>';break;
-    case "enter":html='<div class="dInk"></div><div class="dScroll">拾 字 成 诗</div>';break;
-  }
-  inner.innerHTML=html;
-}
-function makePetals(n){
-  const cv=$("scCanvas"),W=cv.width,H=cv.height,a=[];
-  for(let i=0;i<n;i++)a.push({x:Math.random()*W,y:Math.random()*H,r:2+Math.random()*3,
-    vy:.5+Math.random()*1.1,vx:(Math.random()-.5)*.7,rot:Math.random()*6.28,vr:(Math.random()-.5)*.08,
-    gold:Math.random()<.35,sw:Math.random()*6.28});
-  return a;
-}
-function makeLeaves(n){
-  const cv=$("scCanvas"),W=cv.width,a=[];
-  for(let i=0;i<n;i++)a.push({x:Math.random()*W,y:-Math.random()*240,r:3+Math.random()*3,
-    vy:.6+Math.random()*.9,vx:(Math.random()-.5)*.8,rot:Math.random()*6.28,vr:(Math.random()-.5)*.06});
-  return a;
-}
-function scLoop(){
-  const cv=$("scCanvas"),ctx=cv.getContext?cv.getContext("2d"):null;
-  if(!ctx){scRAF=requestAnimationFrame(scLoop);return;}
-  const W=cv.width,H=cv.height,c=themeColors();
-  ctx.clearRect(0,0,W,H);
-  if(scMode==="petal"){
-    scPetals.forEach(function(p){
-      p.y+=p.vy;p.x+=p.vx+Math.sin(p.sw+=.03)*.4;p.rot+=p.vr;
-      if(p.y>H+10){p.y=-10;p.x=Math.random()*W;}
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
-      if(p.gold){ctx.fillStyle=c.gold;ctx.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);}
-      else{ctx.fillStyle=c.petal;ctx.beginPath();ctx.ellipse(0,0,p.r,p.r*.6,0,0,6.28);ctx.fill();}
-      ctx.restore();
-    });
-  }else if(scMode==="bamboo"){
-    scLeaves.forEach(function(p){
-      p.y+=p.vy;p.x+=p.vx;p.rot+=p.vr;
-      if(p.y>H+10){p.y=-10;p.x=Math.random()*W;}
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
-      ctx.fillStyle="rgba("+c.bamboo+",.75)";ctx.beginPath();ctx.ellipse(0,0,p.r*2.2,p.r*.65,0,0,6.28);ctx.fill();
-      ctx.restore();
-    });
-  }else if(scMode==="ripple"){
-    const now=Date.now();
-    if(now-scLastRing>420){scLastRing=now;scRings.push({x:40+Math.random()*(W-80),y:40+Math.random()*(H-80),r:4});}
-    scRings=scRings.filter(function(g){g.r+=2.2;return g.r<Math.min(W,H)*.6;});
-    scRings.forEach(function(g){
-      ctx.strokeStyle="rgba("+c.ink+","+Math.max(0,.55-g.r/120).toFixed(2)+")";
-      ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,6.28);ctx.stroke();
-    });
-  }
-  scRAF=requestAnimationFrame(scLoop);
-}
-
 /* ============ 特效：竹叶飘落 / 桃花金箔粒子 / 封面水墨粒子（纯 Canvas，零素材） ============ */
 function spawnLeaves(){
   const box=$("bambooLayer");box.innerHTML="";
@@ -1481,8 +1403,6 @@ $("hintBtn").addEventListener("click",askHint);
 $("swapBtn").addEventListener("click",askSwap);
 $("galleryBtn").addEventListener("click",function(){showGallery(null);});
 $("skinBtn").addEventListener("click",cycleSkin);
-$("showcaseBtn").addEventListener("click",openShowcase);
-$("scBack").addEventListener("click",closeShowcase);
 document.addEventListener("gesturestart",e=>e.preventDefault());
 try{S.muted=localStorage.getItem("pm_muted")==="1";}catch(e){}
 $("muteBtn").textContent=S.muted?"静":"音";$("muteBtn").classList.toggle("off",S.muted);
@@ -1490,7 +1410,6 @@ try{applySkin(localStorage.getItem("pm_skin")||"xuan");}catch(e){applySkin("xuan
 let rt;window.addEventListener("resize",function(){
   clearTimeout(rt);rt=setTimeout(function(){
     fitCover();
-    if(!$("showcase").hidden){const cv=$("scCanvas");cv.width=cv.clientWidth;cv.height=cv.clientHeight;}
     if(!$("cover").classList.contains("hide"))startCoverFx();
     if(S.started&&S.question)render();
   },120);
@@ -1512,12 +1431,15 @@ window.__T={render:render,layout:layout,nextQuestion:nextQuestion,onSolved:onSol
   startBgm:startBgm,stopBgm:stopBgm,toggleMute:toggleMute,initAudio:initAudio,fitCover:fitCover,
   fxClear:fxClear,startPetals:startPetals,stopPetals:stopPetals,spawnLeaves:spawnLeaves,
   applySkin:applySkin,cycleSkin:cycleSkin,curSkin:curSkin,themeColors:themeColors,
-  showGallery:showGallery,galleryHTML:galleryHTML,openShowcase:openShowcase,closeShowcase:closeShowcase,demoFx:demoFx,
+  showGallery:showGallery,galleryHTML:galleryHTML,
   ripple:ripple,inkSplat:inkSplat,dropWave:dropWave,playEnter:playEnter,
   startCoverFx:startCoverFx,stopCoverFx:stopCoverFx,
   coupletsOf:coupletsOf,poemKey:poemKey,questionFrom:questionFrom,makeQuestion:makeQuestion,
   fitQuizFont:fitQuizFont,inQuizRect:inQuizRect,firstBlankKeyForChar:firstBlankKeyForChar,
-  setGalStage:function(s){if(GAL_STAGES.indexOf(s)>=0)galStage=s;}};
+  setGalStage:function(s){if(GAL_STAGES.indexOf(s)>=0)galStage=s;},
+  /* 随机事件（新增） */
+  maybeTriggerEvent:maybeTriggerEvent,eventImmortal:eventImmortal,eventInk:eventInk,eventWild:eventWild,
+  EVENT_RATE:EVENT_RATE,IMMORTAL_CLEAR:IMMORTAL_CLEAR,WILD_CHAR:WILD_CHAR,EVENT_KINDS:EVENT_KINDS};
 })();
 </script>
 <script data-page-node-id="aiPoetModule" data-pnid-children="bM8TUPik4arS47OF7QVJ3X">
