@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-label="诗词游戏大门界面结构示意">
+  <rect width="760" height="360" fill="#f6f0e2"/>
+  <rect x="16" y="16" width="728" height="328" rx="10" fill="#fbf7ec" stroke="#c9b48a" stroke-width="2"/>
+  <text x="380" y="66" text-anchor="middle" font-family="serif" font-size="28" fill="#4a3520" letter-spacing="4">诗词游戏大门</text>
+  <text x="380" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#8c7352">4 款诗词小游戏 · 点击卡片进入</text>
+  <line x1="240" y1="108" x2="520" y2="108" stroke="#d8c39b" stroke-width="1"/>
+  <g font-family="serif" fill="#4a3520">
+    <rect x="48" y="132" width="156" height="150" rx="8" fill="#fffdf6" stroke="#d8c39b"/>
+    <text x="126" y="186" text-anchor="middle" font-size="18">拾字成诗</text>
+    <text x="126" y="210" text-anchor="middle" font-size="12" fill="#8c7352">诗牌消消</text>
+    <text x="126" y="258" text-anchor="middle" font-family="monospace" font-size="11" fill="#a58a64">card/index.html</text>
+
+    <rect x="220" y="132" width="156" height="150" rx="8" fill="#fffdf6" stroke="#d8c39b"/>
+    <text x="298" y="186" text-anchor="middle" font-size="18">诗词魔法对决</text>
+    <text x="298" y="210" text-anchor="middle" font-size="12" fill="#8c7352">古道赶考</text>
+    <text x="298" y="258" text-anchor="middle" font-family="monospace" font-size="11" fill="#a58a64">exam/index.html</text>
+
+    <rect x="392" y="132" width="156" height="150" rx="8" fill="#fffdf6" stroke="#d8c39b"/>
+    <text x="470" y="186" text-anchor="middle" font-size="18">诗词华容道</text>
+    <text x="470" y="210" text-anchor="middle" font-size="12" fill="#8c7352">移字成篇</text>
+    <text x="470" y="258" text-anchor="middle" font-family="monospace" font-size="11" fill="#a58a64">puzzle/index.html</text>
+
+    <rect x="564" y="132" width="156" height="150" rx="8" fill="#fffdf6" stroke="#d8c39b"/>
+    <text x="642" y="186" text-anchor="middle" font-size="18">墨剑诗仙</text>
+    <text x="642" y="210" text-anchor="middle" font-size="12" fill="#8c7352">打字降妖</text>
+    <text x="642" y="258" text-anchor="middle" font-family="monospace" font-size="11" fill="#a58a64">sword/index.html</text>
+  </g>
+  <text x="380" y="322" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#a58a64">界面结构示意 · 请以 docs/week12-blind-test.md 采集的真实截图替换</text>
+</svg>

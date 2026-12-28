@@ -1,0 +1,33 @@
+{
+  "project": {
+    "name": "诗词游戏大门",
+    "repository": "https://github.com/huiyu-l/game.git",
+    "entry": "index.html"
+  },
+  "games": [
+    {
+      "dir": "card",
+      "title": "拾字成诗 · 诗牌消消",
+      "entry": "index.html",
+      "description": "掀开未被压住的字牌，凑齐诗句缺字；同结构干扰字自动消除腾位"
+    },
+    {
+      "dir": "exam",
+      "title": "诗词魔法对决 · 古道赶考",
+      "entry": "index.html",
+      "description": "书生进京赶考，以正字破墨怪；补字、辨错、意境三题轮换"
+    },
+    {
+      "dir": "puzzle",
+      "title": "诗词华容道 · 移字成篇",
+      "entry": "index.html",
+      "description": "推动字块归序重现全诗，含 3×3 与 4×4 两种格局"
+    },
+    {
+      "dir": "sword",
+      "title": "墨剑诗仙 · 打字降妖",
+      "entry": "index.html",
+      "description": "输入正字或手写辨字来降妖，含小学、同音形近等关卡"
+    }
+  ]
+}

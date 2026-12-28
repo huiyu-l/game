@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8dcc0">
+<title>诗词游戏大门 · huiyu-l/game</title>
+<style>
+:root{
+  --bg:#e8dcc0; --paper:#f7efd9; --paper2:#fdf8ea; --edge:#d5c29b;
+  --ink:#2f281e; --ink2:#776851; --red:#a8322d; --gold:#b8912f;
+  --line:#c9b58c; --shadow:rgba(60,45,20,.20);
+  --serif:"STXingkai","华文行楷","Kaiti SC","STKaiti","KaiTi","楷体","Songti SC","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:
+    repeating-linear-gradient(0deg,rgba(47,40,30,.025) 0 1px,transparent 1px 4px),
+    radial-gradient(120% 90% at 50% 0%,var(--paper2),var(--paper) 60%,var(--bg) 100%);
+  color:var(--ink);font-family:var(--serif);letter-spacing:.5px;min-height:100dvh;overflow-x:hidden;
+}
+.wrap{width:min(100%,960px);margin:0 auto;padding:36px 20px 56px}
+header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:26px;position:relative;
+}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:var(--line);opacity:.5}
+.brand{display:flex;align-items:center;gap:16px}
+.seal{
+  width:56px;height:56px;flex:none;border-radius:8px;background:var(--red);color:#fdf6e6;
+  font-size:30px;line-height:56px;text-align:center;transform:rotate(-4deg);user-select:none;
+  box-shadow:0 3px 10px rgba(168,50,45,.28),inset 0 0 0 2px rgba(255,246,230,.35);
+}
+h1{margin:0;font-size:clamp(26px,5vw,38px);font-weight:600;letter-spacing:3px}
+.sub{margin:7px 0 0;color:var(--ink2);font-size:14px;letter-spacing:1px}
+.count{font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(255,255,255,.45)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{
+  display:flex;flex-direction:column;justify-content:space-between;min-height:196px;padding:20px 22px;
+  text-decoration:none;color:inherit;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,var(--paper2),var(--paper) 75%,#efe2c3);
+  border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 4px 16px var(--shadow),inset 0 1px 0 rgba(255,255,255,.75);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 12px 26px rgba(60,45,20,.24)}
+.card::before{content:"";position:absolute;top:-30px;right:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(184,145,47,.10),transparent 70%)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.badge{width:34px;height:34px;border-radius:6px;display:grid;place-items:center;border:1px solid rgba(168,50,45,.45);color:var(--red);font-size:16px;background:rgba(168,50,45,.06);flex:none}
+.dir{font-size:12px;color:var(--ink2);border:1px dashed var(--line);border-radius:6px;padding:3px 8px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.title{margin:18px 0 4px;font-size:21px;font-weight:600;letter-spacing:1px;line-height:1.4}
+.desc{margin:0;font-size:13px;color:var(--ink2);line-height:1.6}
+.go{margin-top:12px;font-size:13px;color:var(--red);display:flex;align-items:center;gap:6px}
+.go span{transition:transform .2s ease}
+.card:hover .go span{transform:translateX(4px)}
+footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink2);font-size:13px;line-height:1.9;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--red);text-decoration:none}
+@media(max-width:520px){.wrap{padding:24px 14px 40px}.seal{width:46px;height:46px;font-size:25px;line-height:46px}.grid{grid-template-columns:1fr;gap:14px}.card{min-height:168px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="seal" aria-hidden="true">游</div>
+      <div>
+        <h1>诗词游戏大门</h1>
+        <p class="sub">诗词游戏总入口 · 静态清单方案（plan-b）</p>
+      </div>
+    </div>
+    <div class="count" id="count">加载中…</div>
+  </header>
+  <main class="grid" id="grid" aria-live="polite"></main>
+  <footer>
+    <div id="status">正在读取游戏清单…</div>
+    <div>仓库：<a href="https://github.com/huiyu-l/game" target="_blank" rel="noopener">huiyu-l/game</a></div>
+  </footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  // 方案 B：数据来自静态清单 games.json（契约见 schema.json）
+  // EMBEDDED_MANIFEST 为 games.json 的镜像兜底，用于本地 file:// 打开；
+  // 两者字段须严格一致，由 tests/check_contract.py 校验，禁止手写捏造字段名。
+  var MANIFEST = "./games.json";
+  var EMBEDDED_MANIFEST = {
+    "project": {
+      "name": "诗词游戏大门",
+      "repository": "https://github.com/huiyu-l/game.git",
+      "entry": "index.html"
+    },
+    "games": [
+      { "dir": "card", "title": "拾字成诗 · 诗牌消消", "entry": "index.html", "description": "掀开未被压住的字牌，凑齐诗句缺字；同结构干扰字自动消除腾位" },
+      { "dir": "exam", "title": "诗词魔法对决 · 古道赶考", "entry": "index.html", "description": "书生进京赶考，以正字破墨怪；补字、辨错、意境三题轮换" },
+      { "dir": "puzzle", "title": "诗词华容道 · 移字成篇", "entry": "index.html", "description": "推动字块归序重现全诗，含 3×3 与 4×4 两种格局" },
+      { "dir": "sword", "title": "墨剑诗仙 · 打字降妖", "entry": "index.html", "description": "输入正字或手写辨字来降妖，含小学、同音形近等关卡" }
+    ]
+  };
+  function render(data, fromFallback){
+    var games = data.games || [];
+    var grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    document.getElementById("count").textContent = "共 " + games.length + " 款游戏";
+    games.forEach(function(g, idx){
+      var a = document.createElement("a");
+      a.className = "card";
+      a.href = "./" + encodeURIComponent(g.dir) + "/" + encodeURIComponent(g.entry || "index.html");
+      a.setAttribute("aria-label", "进入游戏 " + g.title);
+      var top = document.createElement("div");
+      top.className = "card-top";
+      var badge = document.createElement("div");
+      badge.className = "badge";
+      badge.textContent = String(idx + 1).padStart(2, "0");
+      var dir = document.createElement("div");
+      dir.className = "dir";
+      dir.textContent = "/" + g.dir + "/";
+      top.appendChild(badge); top.appendChild(dir);
+      var title = document.createElement("div");
+      title.className = "title";
+      title.textContent = g.title;
+      var desc = document.createElement("p");
+      desc.className = "desc";
+      desc.textContent = g.description || "";
+      var go = document.createElement("div");
+      go.className = "go";
+      go.innerHTML = "进入游戏 <span>&rarr;</span>";
+      a.appendChild(top); a.appendChild(title); a.appendChild(desc); a.appendChild(go);
+      grid.appendChild(a);
+    });
+    document.getElementById("status").textContent = fromFallback
+      ? "已使用内置清单（本地打开或清单加载失败）· 共 " + games.length + " 款游戏"
+      : "已从 games.json 静态清单加载 · 共 " + games.length + " 款游戏 · 无第三方 API 请求";
+  }
+  fetch(MANIFEST, { cache: "no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(data){ if(!data || !Array.isArray(data.games) || !data.games.length) throw new Error("empty"); render(data, false); })
+    .catch(function(){ render(EMBEDDED_MANIFEST, true); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/huiyu-l/game/blob/main/schema.json",
+  "title": "诗词游戏大门 · 游戏清单数据契约",
+  "description": "定义根目录大门与游戏文件夹之间的数据流接口，消除硬编码字段。实际数据见 games.json。",
+  "type": "object",
+  "required": ["project", "games"],
+  "additionalProperties": false,
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["name", "repository", "entry"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "repository": { "type": "string", "minLength": 1 },
+        "entry": { "const": "index.html" }
+      }
+    },
+    "games": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["dir", "title", "entry", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "dir": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "entry": { "const": "index.html" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
